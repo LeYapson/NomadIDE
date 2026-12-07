@@ -56,7 +56,14 @@ final storageRootProvider = FutureProvider<Directory>((ref) async {
 Future<Directory> resolveStorageRoot(Directory documents, {Directory? fallback}) async {
   final current = Directory(p.join(documents.path, 'NomadIDE'));
   final legacy = Directory(p.join(documents.path, 'NomadMCU'));
-  if (await current.exists()) return current;
+  if (await current.exists()) {
+    // Le dossier peut exister sans qu'on puisse y écrire (accès contrôlé aux dossiers de Windows : il laisse
+    // créer `NomadIDE` puis refuse d'y créer quoi que ce soit). On le vérifie en créant `projects`, que
+    // l'app crée de toute façon : s'il existe déjà, c'est sans effet.
+    if (fallback == null || await _isWritable(current)) return current;
+    await fallback.create(recursive: true);
+    return fallback;
+  }
   if (fallback != null && await fallback.exists()) return fallback;
   if (await legacy.exists()) {
     try {
@@ -75,7 +82,16 @@ Future<Directory> resolveStorageRoot(Directory documents, {Directory? fallback})
   }
 }
 
-final projectStoreProvider = FutureProvider<ProjectStore>((ref) async => ProjectStore(await ref.watch(storageRootProvider.future)));
+Future<bool> _isWritable(Directory root) async {
+  try {
+    await Directory(p.join(root.path, 'projects')).create(recursive: true);
+    return true;
+  } on FileSystemException {
+    return false;
+  }
+}
+
+final projectStoreProvider =FutureProvider<ProjectStore>((ref) async => ProjectStore(await ref.watch(storageRootProvider.future)));
 
 final draftStoreProvider = FutureProvider<DraftStore>((ref) async => DraftStore(await ref.watch(storageRootProvider.future)));
 
