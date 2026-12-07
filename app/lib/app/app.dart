@@ -29,7 +29,14 @@ class NomadApp extends ConsumerWidget {
       ],
       // Français si le système est en français, anglais sinon.
       localeResolutionCallback: (system, supported) => resolveAppLocale(null, system ?? const Locale('en')),
+      // Interrupteur de diagnostic, absent des versions publiées : `--dart-define=NOMAD_NO_SEMANTICS=true` retire
+      // l'arbre d'accessibilité. Sous Windows, le moteur Flutter 3.41 plante (0xC0000005, dans
+      // AccessibilityBridge::CreateRemoveReparentedNodesUpdate) quand un lecteur d'accessibilité interroge la
+      // fenêtre pendant un changement d'écran.
+      builder: _noSemantics ? (context, child) => ExcludeSemantics(child: child) : null,
       home: const HomeShell(),
     );
   }
+
+  static const _noSemantics = bool.fromEnvironment('NOMAD_NO_SEMANTICS');
 }
