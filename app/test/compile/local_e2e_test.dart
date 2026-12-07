@@ -16,7 +16,7 @@ import 'package:nomad_mcu/features/compile/local/local_toolchain.dart';
 void main() {
   final target = Platform.environment['NOMAD_LOCAL_E2E'];
 
-  test('installation puis compilation de Blink sur ESP32, ESP32-S3 et RP2040', () async {
+  test('installation puis compilation de Blink sur ESP32, ESP32-S3, RP2040 et Pico W', () async {
     final toolchain = LocalToolchain(Directory(target!));
     await for (final progress in toolchain.install()) {
       // ignore: avoid_print
@@ -30,7 +30,7 @@ void main() {
     archive.add(ArchiveFile.bytes('blink/blink.ino', utf8.encode(blinkSketch('Blink local'))));
     final zip = Uint8List.fromList(ZipEncoder().encode(archive));
 
-    for (final board in [CompileBoard.esp32, CompileBoard.esp32s3, CompileBoard.rp2040]) {
+    for (final board in [CompileBoard.esp32, CompileBoard.esp32s3, CompileBoard.rp2040, CompileBoard.picow]) {
       final submitted = await api.submit(zip, board);
       var status = submitted;
       while (!status.state.isFinished) {
