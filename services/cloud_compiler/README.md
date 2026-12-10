@@ -178,3 +178,25 @@ dart test        # sans Docker : le runner est simulé
 
 La compilation réelle (image Docker, cores) n'est pas couverte par les tests automatiques : vérifier à la main après
 chaque reconstruction de l'image avec un croquis `Blink` par carte.
+
+## Mesurer le coût d'une compilation
+
+`tool/bench_compile.dart` envoie de vraies compilations au service (un `Blink` par carte, et un croquis Wi-Fi + serveur
+web pour les cartes à Wi-Fi) et relève pour chacune la durée, l'attente en file et la taille des binaires. Chaque build
+repart de zéro (le service n'a pas de cache de compilation), donc toutes les compilations d'un cas sont « à froid ».
+
+```bash
+cd services/cloud_compiler
+NOMAD_TOKEN=<le jeton> dart run tool/bench_compile.dart --url http://127.0.0.1:8787 --runs 3 --docker-stats
+```
+
+- `--runs n` : compilations par cas (3 par défaut).
+- `--parallel p` : lance `p` compilations en même temps, pour voir comment le service tient la charge (au-delà de
+  `NOMAD_MAX_JOBS`, elles font la file).
+- `--boards esp32,rp2040` : limite les cartes mesurées (`esp32,esp32s3,rp2040,picow` par défaut).
+- `--docker-stats` : à lancer **sur la machine qui exécute Docker** ; relève le CPU et la mémoire maximale de chaque
+  conteneur. Approximatif : un échantillon dure 1 à 2 s, donc les compilations très courtes sont sous-estimées.
+
+Le jeton se passe par la variable `NOMAD_TOKEN`, jamais en argument. Le résumé donne la durée médiane par cas et le
+nombre de compilations qu'un emplacement absorbe par heure, de quoi chiffrer les quotas.
+
