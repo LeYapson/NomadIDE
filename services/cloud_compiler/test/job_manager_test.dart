@@ -44,6 +44,16 @@ void main() {
     await jobs.dispose();
   });
 
+  test('Pico W : un fichier UF2, comme la Pico, et la carte est annoncée par le service', () async {
+    final jobs = JobManager(config: testConfig(work), runner: succeedingRunner());
+    final id = jobs.submit(board: CompileBoard.picow, zipBytes: blink).id;
+    await eventually(() => jobs.status(id)!.state.isFinished);
+    expect(jobs.status(id)!.state, BuildState.succeeded);
+    expect(jobs.status(id)!.board, 'picow');
+    expect(jobs.status(id)!.artifacts.map((a) => a.role), containsAll([ArtifactRole.uf2, ArtifactRole.debug]));
+    await jobs.dispose();
+  });
+
   test("échec du compilateur : diagnostics avec chemin relatif, pas d'artefact", () async {
     final runner = ScriptedRunner((request, onOutput, cancel) async {
       onOutput("/work/sketch/blink/blink.ino:3:1: error: 'foo' was not declared in this scope\n");

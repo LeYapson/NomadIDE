@@ -50,6 +50,8 @@ collect2: error: ld returned 1 exit status
 
   test('CompileBoard.fromId', () {
     expect(CompileBoard.fromId('esp32s3')!.fqbn, 'esp32:esp32:esp32s3');
+    expect(CompileBoard.fromId('picow')!.fqbn, 'rp2040:rp2040:rpipicow');
+    expect(CompileBoard.picow.family, CompileFamily.rp2040, reason: 'même artefact (UF2) et mêmes bibliothèques que la Pico');
     expect(CompileBoard.fromId('avr'), isNull);
   });
 }

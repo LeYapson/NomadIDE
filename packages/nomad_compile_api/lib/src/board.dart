@@ -6,7 +6,11 @@ enum CompileBoard {
   esp32('esp32', 'ESP32', 'esp32:esp32:esp32', CompileFamily.esp),
   esp32s2('esp32s2', 'ESP32-S2', 'esp32:esp32:esp32s2', CompileFamily.esp),
   esp32s3('esp32s3', 'ESP32-S3', 'esp32:esp32:esp32s3', CompileFamily.esp),
-  rp2040('rp2040', 'RP2040 (Pico, Badger 2040)', 'rp2040:rp2040:rpipico', CompileFamily.rp2040);
+  rp2040('rp2040', 'RP2040 (Pico, Badger 2040)', 'rp2040:rp2040:rpipico', CompileFamily.rp2040),
+
+  /// Même puce et même cœur (`arduino-pico`) que la Pico, mais la puce Wi-Fi CYW43 est activée : sans elle, `WiFi.h`
+  /// ne trouve pas de radio et la LED de la carte (reliée à cette puce) ne s'allume pas.
+  picow('picow', 'Raspberry Pi Pico W', 'rp2040:rp2040:rpipicow', CompileFamily.rp2040);
 
   const CompileBoard(this.id, this.label, this.fqbn, this.family);
 

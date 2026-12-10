@@ -65,6 +65,15 @@ void main() {
       expect(root.path, fallbackDir().path);
     });
 
+    test('NomadIDE existe mais refuse l\'écriture : le dossier de repli prend le relais', () async {
+      // Un fichier nommé « projects » : y créer le dossier échoue, comme quand Windows protège Documents.
+      Directory(p.join(documents.path, 'NomadIDE')).createSync();
+      File(p.join(documents.path, 'NomadIDE', 'projects')).writeAsStringSync('');
+      final root = await resolveStorageRoot(documents, fallback: fallbackDir());
+      expect(root.path, fallbackDir().path);
+      expect(fallbackDir().existsSync(), isTrue);
+    });
+
     test('NomadIDE déjà dans Documents : prioritaire sur le repli', () async {
       Directory(p.join(documents.path, 'NomadIDE')).createSync();
       fallbackDir().createSync(recursive: true);

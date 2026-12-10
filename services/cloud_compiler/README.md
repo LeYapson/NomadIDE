@@ -1,7 +1,7 @@
 # Service de compilation NomadIDE
 
 Reçoit un projet Arduino (zip), le compile dans un conteneur Docker verrouillé avec `arduino-cli`, et renvoie
-les binaires. Cartes de la v1 : ESP32, ESP32-S2, ESP32-S3 et RP2040. Le contrat d'API partagé avec l'app est dans
+les binaires. Cartes : ESP32, ESP32-S2, ESP32-S3, RP2040 (Pico, Badger 2040) et Raspberry Pi Pico W. Le contrat d'API partagé avec l'app est dans
 [packages/nomad_compile_api](../../packages/nomad_compile_api).
 
 ## Sécurité

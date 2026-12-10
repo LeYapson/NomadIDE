@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Produit** | NomadIDE |
-| **Version du document** | 0.38 — G1, G6 et G7 validés ; M3c terminé |
+| **Version du document** | 0.41 — I1 (Pico W) validée sur Windows |
 | **Date** | 2026-10-01 |
 | **Statut du produit** | Étape 1 terminée (HAL USB/série + moniteur série) ; étape 2 en cours |
 | **Documents liés** | [README.md](README.md) · [ADR 0001 — Flutter](docs/adr/0001-stack-flutter.md) · [Politique de confidentialité](docs/privacy.html) |
@@ -166,24 +166,25 @@ Le compte n'est exigé **que** pour la compilation cloud. Éditeur, moniteur, Mi
 - **F3** — *Quand* je résilie, *alors* l'abonnement reste actif jusqu'à la fin de la période payée, et mes projets (stockés en local) ne sont pas affectés.
 - **F4** — *Étant donné* l'absence de réseau ou de compte, *alors* aucune fonction locale n'est dégradée.
 
-**Proposition de modèle économique (2026-11-16, ⚠️ à valider : rien n'est décidé)**
+**Proposition de modèle économique (2026-11-16) — licence et offre Fondateur décidées le 2026-11-20 ; prix, quotas, paiement et jeton d'appareil restent à valider**
 
-Proposée par l'auteur ; elle répond en partie aux questions ouvertes 3, 4 et 5 du §10 et ne devient une décision qu'une fois validée.
+Proposée par l'auteur ; elle répond en partie aux questions ouvertes 3, 4 et 5 du §10. Seuls la licence et le cadre de l'offre Fondateur sont décidés (points 1 et 2 ci-dessous) ; le reste ne devient une décision qu'une fois validé.
 
 | Offre | Prix | Compilations cloud |
 |---|---|---|
 | Gratuite | 0 € | 5 par jour, sans compte (jeton d'appareil) |
 | Pro | 4,99 €/mois ou 39,99 €/an | 150 par jour |
-| Fondateur (à vie) | 79 € une fois | 60 par jour |
+| Fondateur (à vie) | 79 € une fois, **100 places** | 60 par jour |
 
 - **Pas de compte au lancement** : l'offre gratuite repose sur un jeton propre à l'appareil ; le compte n'est demandé qu'à l'achat d'une offre.
 - **Paiement** : Google Play Billing sur Android ; un prestataire de paiement tiers (Lemon Squeezy ou Paddle) sur ordinateur.
-- **Licence** : client sous MIT ou AGPL ; service sous licence « source disponible » (BSL) ou privé.
+- **Licence (décidé)** : tout ce qui existe reste sous MIT, y compris le moteur de compilation ; seul le code nouveau (comptes, quotas, facturation) est privé. Voir le point 1.
+- **Offre Fondateur (décidé)** : conservée pour remercier les soutiens de la première heure, mais limitée à 100 places. Voir le point 2.
 
 *Points à trancher avant de figer la proposition :*
 
-1. **Licence** : garder le moteur de compilation (`services/cloud_compiler`, déjà sous MIT et auto-hébergeable) sous MIT, et ne mettre dans un dépôt privé que le code nouveau (comptes, quotas, facturation). Fermer le moteur après coup serait mal perçu et incohérent avec « le code reste à l'utilisateur ».
-2. **Offre à vie** : un paiement unique finance un coût qui, lui, est récurrent (serveur). La plafonner (nombre de places, quota plus bas) ou y renoncer.
+1. **Licence — ✅ décidé le 2026-11-20** : garder le moteur de compilation (`services/cloud_compiler`, déjà sous MIT et auto-hébergeable) sous MIT, et ne mettre dans un dépôt privé que le code nouveau (comptes, quotas, facturation). Fermer le moteur après coup serait mal perçu et incohérent avec « le code reste à l'utilisateur ». Le client reste en MIT (pas d'AGPL) : le revenu vient du service hébergé et de ses quotas, pas du code ; à reconsidérer seulement si un acteur reprend le code pour le revendre fermé. Le code déjà publié sous MIT le reste.
+2. **Offre à vie — ✅ décidé le 2026-11-20** : un paiement unique finance un coût qui, lui, est récurrent (serveur). L'offre est conservée mais plafonnée : **100 places** ; « à vie » signifie « tant que le service existe » ; le quota reste de 60 compilations par jour ; le statut Fondateur est mentionné dans l'app et sur la page du projet.
 3. **Prix et quotas** : mesurer d'abord le coût réel d'une compilation (processeur, durée, espace du cache) ; les chiffres ci-dessus n'en sont pas déduits.
 4. **Jeton d'appareil** : ce n'est qu'une limite souple (une réinstallation ou un autre appareil la contourne). Ajouter un plafond global et par adresse réseau, et ne pas présenter « 5 par jour » comme une garantie.
 5. **Conformité** : Google Play Billing est exigé pour un abonnement acheté dans l'app Android (R8) ; la politique de confidentialité, le formulaire « Sécurité des données » et la suppression de compte (exigée par Google Play dès qu'il y a des comptes) sont à mettre à jour avant publication (voir ci-dessous).
@@ -278,6 +279,39 @@ C'est la force d'Arduino : on branche un capteur, on ajoute sa bibliothèque, on
 
 ---
 
+### Épopée I — Extension de cartes (Pico W, nRF52840, STM32 Nucleo)
+
+L'auteur a reçu trois nouvelles familles de cartes (2026-12-05), pas encore déballées : un **Raspberry Pi Pico W**, cinq **nice!nano v2.0** (nRF52840, USB-C) et une **Nucleo-F401RE** (STM32F401). Cette épopée est une **étude à valider sur le matériel**, pas une décision : chaque ligne dit ce qu'on sait, ce qu'on ignore et l'essai qui tranchera. Elle ne change pas le périmètre de la v1 (§2).
+
+| # | User story | Prio | Statut |
+|---|---|---|---|
+| I1 | Je veux flasher et programmer un Raspberry Pi Pico W comme n'importe quel RP2040. | S | 🔶 flash UF2 et MicroPython, compilation locale et cloud validés sur une **Pico simple** (Windows) ; la puce Wi-Fi reste à valider sur une vraie Pico W |
+| I2 | Je veux flasher un programme compilé sur une nice!nano v2.0 (nRF52840). | S | 🔜 |
+| I3 | Je veux flasher un programme compilé sur une Nucleo-F401RE (STM32). | C | 🔜 |
+| I4 | Je veux que l'app reconnaisse ces cartes et propose le bon parcours de flash. | S | 🔜 |
+
+**Ce qu'on sait, ce qu'on ignore, l'essai qui tranche**
+
+- **I1 — Pico W.** C'est un RP2040 : le flash UF2 (D2) et l'installation de MicroPython (D7) doivent s'appliquer tels quels ; D7 a déjà validé la version et le téléchargement pour la Pico W, pas le flash depuis l'app. *À faire* : flasher un UF2 et MicroPython Pico W depuis l'app (Windows et Android), puis ajouter la carte « Pico W » aux cartes compilables (cœur `arduino-pico`, identifiant de carte à confirmer) pour que la compilation active le Wi-Fi. *Essai* : programme qui affiche l'adresse IP après connexion Wi-Fi.
+  *Résultat (2026-12-07, Windows)* : essais faits sur une **Raspberry Pi Pico simple, par erreur prise pour une Pico W** (sans puce Wi-Fi). Validés : le flash de MicroPython (firmware Pico W) depuis l'onglet Flasher ; la carte « Raspberry Pi Pico W » (`rp2040:rp2040:rpipicow`) ajoutée aux cartes compilables et acceptée par le serveur de compilation (redéployé le 2026-12-07) ; un Blink C++ compilé en local (D9) et flashé par UF2. *Non validé* : tout ce qui touche à la puce Wi-Fi (essai de l'adresse IP : `WiFi.begin` et `scanNetworks` ne reviennent pas sur une Pico simple), et le flash depuis Android. *Constat* : un firmware compilé pour la Pico W, flashé sur une Pico simple, laisse le port USB muet ; l'app gelait alors à l'ouverture du port (corrigé : énumération et ouverture dans un isolate, avec délai).
+- **I2 — nice!nano v2.0.** Les sources publiques indiquent que la carte est livrée avec un bootloader UF2 dérivé de celui d'Adafruit : un double appui sur Reset la fait apparaître comme un disque USB, dont `INFO_UF2.TXT` donne la version du bootloader. Ce n'est **pas** le protocole PICOBOOT du RP2040 (D2). *Ignoré* : (a) si les cartes de l'auteur ont bien ce bootloader (il les décrit « sans chargeur » : à vérifier par le double appui) ; (b) comment flasher sur Android, qui n'offre pas d'accès direct aux disques USB (piste : le DFU série du même bootloader, protocole à étudier) ; (c) quel cœur de compilation définit cette carte. Un retour d'utilisateur signale un UF2 refusé par une nice!nano v2 : lire `INFO_UF2.TXT` avant de flasher. *Si la carte n'a pas de bootloader* : il faut un programmateur SWD externe, hors de ce que l'app fait par USB. *Compiler* pour le nRF52840 demande un nouveau cœur dans l'outillage local (D9) et dans l'image du serveur (D5) : taille à annoncer. MicroPython n'est pas la voie évidente pour cette carte.
+- **I3 — Nucleo-F401RE.** À ma connaissance, une seule prise USB, celle du ST-LINK (à confirmer au déballage) : **pas d'USB natif utilisateur**, donc pas de DFU natif (`0483:DF11`, hors périmètre v1). Voies possibles par le ST-LINK : (a) le disque virtuel où l'on copie un `.bin`, simple sur ordinateur, que ST retire peu à peu avec la fin de mbed, difficile sur Android ; (b) le bootloader série AN3155 (D3), seulement si le port série virtuel de la carte est relié à des broches que le bootloader du F401 accepte, **à lire dans la note AN2606 de ST** ; (c) le protocole ST-LINK lui-même, écarté (lourd, mal documenté). *Compiler* : le cœur Arduino de STMicroelectronics gère cette carte, à vérifier. Reste reporté après la v1 tant que (a) ou (b) n'est pas démontré.
+- **I4 — Reconnaissance.** Les VID:PID de ces cartes (normal, en bootloader, port série du ST-LINK `0483:374B` pour la Nucleo) sont **à relever sur les cartes réelles** avant d'écrire la table et le filtre Android (§6.3).
+
+**Points à trancher**
+
+1. *Flasher du code déjà compilé d'abord, ou aussi compiler pour ces cartes ?* Compiler agrandit l'outillage local et l'image du serveur : décision de l'auteur, non prise.
+2. *Accepter des parcours « ordinateur seulement » pour les cartes à disque virtuel (nice!nano, Nucleo) si Android n'offre pas de voie simple ?*
+3. *Faut-il lever le report de D3 (STM32) pour la Nucleo, ou la laisser en post-v1 ?*
+
+**Critères d'acceptation** (une fois les points tranchés)
+
+- **I1** — *Étant donné* une Pico W en BOOTSEL, *quand* je flashe un UF2 ou MicroPython Pico W depuis l'app, *alors* la carte démarre sur le nouveau programme ; la compilation « Pico W » produit un UF2 qui s'exécute.
+- **I2, I3** — *Étant donné* la carte dans son mode de programmation, *quand* je lance le flash, *alors* l'app écrit le fichier, dit clairement comment mettre la carte dans le bon mode, et distingue « carte réapparue » de « échec », comme pour D2 et D6.
+- **I4** — *Quand* je branche l'une de ces cartes, *alors* l'app la nomme correctement, sinon elle l'affiche comme carte inconnue sans proposer un flash risqué.
+
+---
+
 ## 6. Matrice de compatibilité
 
 ### 6.1 Plateformes hôtes
@@ -314,6 +348,8 @@ C'est la force d'Arduino : on branche un capteur, on ajoute sa bibliothèque, on
 | **RP2040 / RP2350** | Raspberry Pi Pico, Pico W | `2E8A:0005` (MicroPython), `2E8A:000A` (SDK), `2E8A:0003` (BOOTSEL) | 🧪 | 🔜 UF2 ⚠️ | 🧪 touch 1200 bauds |
 | **Pimoroni Badger 2040** (v1) | RP2040 + écran e-ink ; version « W » avec Wi-Fi | à relever sur la carte réelle (le VID est `2E8A`, le PID peut différer du Pico) ⚠️ | 🧪 firmware Pimoroni recommandé | 🔜 UF2 ⚠️ | Boutons BOOT/RST, ou `machine.bootloader()` depuis MicroPython |
 | **STM32** (post-v1) | Nucleo (ST-LINK VCP), Blue Pill | `0483:374B/374E` (VCP), `0483:5740` | 🧪 (Pyboard `F055:9800`) | ❌ reporté (AN3155 prévu après la v1) | ❌ manuel (BOOT0) |
+| **nRF52840** (extension, I2) | nice!nano v2.0 | à relever sur la carte réelle ⚠️ | ❌ | 🔜 UF2 par disque USB (double appui sur Reset), protocole différent du RP2040 ⚠️ | Double appui sur Reset |
+| **STM32 Nucleo-F401RE** (extension, I3) | Nucleo-64 (ST-LINK seul, pas d'USB utilisateur à confirmer) | `0483:374B` (VCP du ST-LINK) | ❌ | 🔜 disque virtuel ST-LINK ou AN3155, à trancher ⚠️ | ❌ manuel |
 | **Arduino (SAMD, nRF52, RP2040)** | Nano 33, Feather | `2341:*`, `239A:*` | selon carte | 🔜 via UF2 | 🧪 touch 1200 bauds |
 | **Arduino AVR** (Uno, Nano) | | `2341:0043`, CH340 | ❌ | ❌ (STK500 hors périmètre v1) | – |
 | **STM32 DFU natif** | | `0483:DF11` | – | ❌ (hors périmètre v1) | – |
@@ -418,7 +454,7 @@ L'utilisateur ouvre l'app, voit un bandeau expliquant que l'USB-série n'est pas
 2. Quelles chaînes de compilation proposer : Arduino (arduino-cli, core ESP32 et RP2040) pour démarrer, ESP-IDF et Pico SDK ensuite ? Cela fixe le périmètre du service cloud.
 3. Quelle limite pour l'offre gratuite (nombre de compilations par mois, durée de calcul, taille du projet) et quel prix pour l'offre payante ? À fixer avec une estimation du coût d'une compilation. *Proposition de l'auteur (2026-11-16) dans l'épopée F, à valider.*
 4. Où se fait le paiement (site web, boutiques d'applications) ? Voir R8. *Proposition : Google Play Billing sur Android, un prestataire tiers sur ordinateur (épopée F).*
-5. Le code du dépôt est sous licence MIT : l'application reste-t-elle open source avec seulement le service cloud payant, ou le service est-il aussi publié ? Cela influence ce qui est protégé. *Proposition : moteur de compilation sous MIT, code des comptes et de la facturation privé (épopée F).*
+5. Le code du dépôt est sous licence MIT : l'application reste-t-elle open source avec seulement le service cloud payant, ou le service est-il aussi publié ? Cela influence ce qui est protégé. *Décidé le 2026-11-20 : moteur de compilation et code existant sous MIT, code des comptes et de la facturation privé (épopée F).*
 
 ## 11. Indicateurs de succès
 
@@ -439,11 +475,12 @@ L'utilisateur ouvre l'app, voit un bandeau expliquant que l'USB-série n'est pas
 | **M3a** — Étape 3 | Flash ESP32/ESP32-S et RP2040, firmware MicroPython | D1, D2, D4, D6, D7, C6 | 🧪 D1, D2 (Windows), D4, D6 et D7 (ESP, Badger 2040) validés ; D2 validé aussi sur Android (PICOBOOT) ; reste D7 pour Pico et Pico W (C6 est couvert par D7, validé) |
 | **M3c** — Étape 3 | UX/UI et accessibilité, flash multi-fichiers ESP | G1–G8, D8 | ✅ G1–G8 et D8 écrits, testés et validés ; thème, barre de raccourcis, parcours Flasher, réglages et tutoriel essayés sur téléphone et PC ; G3 (annonces TalkBack) validé sur téléphone ; D8 (flash de plusieurs fichiers) validé sur une carte, sur téléphone et sur PC ; G2, G4, G5 et G8 (visite guidée) validés sur téléphone ; G1, G6 et G7 validés sur téléphone et sur PC |
 | **M3d** — Étape 3 | Bibliothèques MicroPython (sans serveur) | H1, H2, H5, H6, H7 | 🧪 H1 et H2 validés sur ESP32 (Android) ; H6 et H7 écrits et testés ; reste H5 (exemples) |
-| **M3b** — Étape 3 | Service de compilation cloud, compte, quotas, abonnement | D5, F1–F4, H3, H4 | 🧪 D5, H3 et H4 validés ; restent F1–F4 (comptes, quotas, abonnement), qui attendent les décisions sur les limites gratuites, le paiement et la licence |
+| **M3b** — Étape 3 | Service de compilation cloud, compte, quotas, abonnement | D5, F1–F4, H3, H4 | 🧪 D5, H3 et H4 validés ; restent F1–F4 (comptes, quotas, abonnement), qui attendent les décisions sur les limites gratuites, les prix et le paiement (licence et offre Fondateur décidées) |
+| **M5** — Après M3d | Extension de cartes : Pico W, nice!nano v2.0 (nRF52840), Nucleo-F401RE | I1–I4 | 🔜 I1 (Pico W) : flash et compilation validés sur une Pico simple, Wi-Fi à valider sur une vraie Pico W ; nice!nano et Nucleo pas encore déballées, étude à valider sur les cartes |
 | Post-v1 | Flash STM32 (AN3155) | D3 | 🔜 |
 | **M4** — Étape 4 | CI/CD, signature et distribution (Play Store, MSIX, notarisation macOS), mises à jour | E1, E4, E5 | 🧪 CI (analyse et tests) ; workflow de release desktop ; releases publiées sur GitHub depuis la 0.1.0 pour Windows, Linux et macOS, et pour Android depuis la 0.1.1 (APK signés avec une clé stable, App Bundle pour le Play Store) ; identifiant Android définitif `dev.nomadide.app` (0.4.1) ; **Play Store : fiche prête** (textes FR/EN, icône 512, image de présentation, 6 captures FR et 6 EN dans `docs/`, politique de confidentialité et page d'accueil en ligne, formulaires de la Play Console remplis) ; restent le **test fermé** (12 testeurs pendant 14 jours avant de pouvoir publier), la signature de l'app Windows, la notarisation macOS et le MSIX |
 
-Les dates ne sont pas fixées : les jalons avancent par versions publiées (0.1.0 à 0.6.0 à ce jour, voir `CHANGELOG.md`).
+Les dates ne sont pas fixées : les jalons avancent par versions publiées (0.1.0 à 0.7.0 à ce jour, voir `CHANGELOG.md`).
 
 ---
 
@@ -489,3 +526,6 @@ Les dates ne sont pas fixées : les jalons avancent par versions publiées (0.1.
 | 0.36 | 2026-11-20 | G8 validé : le tutoriel en quatre pages est remplacé par une visite guidée interactive sur les vrais écrans (huit étapes, élément éclairé, accessibilité), essayée sur PC et sur téléphone ; reste dans M3c : G1, G6 et G7 |
 | 0.37 | 2026-11-20 | Épopée F : la proposition de modèle économique de l'auteur (offres, quotas, paiement, licence) est inscrite comme proposition à valider, avec cinq points à trancher ; questions ouvertes 3, 4 et 5 renvoyées vers elle. Aucune décision prise |
 | 0.38 | 2026-11-20 | G1 (barre de raccourcis), G6 (identité visuelle) et G7 (composants communs) validés sur téléphone et sur PC : titre de section et liste des cartes communs, bannière de résultat sur les écrans qui écrivaient leur message à la main, test automatique contre les couleurs écrites en dur ; liste des cartes : nom seul dans le champ, port et puce sous le nom dans la liste ouverte. Jalon M3c terminé ; il ne reste que l'épopée F |
+| 0.39 | 2026-11-20 | Épopée F : deux points tranchés — licence (tout ce qui existe reste en MIT, y compris le moteur de compilation ; seul le code des comptes, quotas et facturation est privé) et offre Fondateur (conservée, limitée à 100 places, « à vie » = tant que le service existe, 60 compilations par jour). Restent à valider : prix et quotas (après mesure du coût réel), jeton d'appareil, paiement, conformité |
+| 0.40 | 2026-12-05 | Épopée I (extension de cartes : Pico W, nice!nano v2.0, Nucleo-F401RE) et jalon M5 : étude à valider sur le matériel, avec ce qu'on sait, ce qu'on ignore et l'essai qui tranche ; trois points à trancher ; deux lignes ajoutées au §6.3. Aucune décision prise |
+| 0.41 | 2026-12-07 | I1 (Pico W) : carte « Raspberry Pi Pico W » ajoutée aux cartes compilables, compilation locale et cloud validées, flash UF2 et MicroPython validés, **sur une Pico simple** (la carte reçue s'est révélée sans puce Wi-Fi) ; essai Wi-Fi et Android restent à faire avec une vraie Pico W. Gel de l'app sous Windows sur un port qui ne répond pas, corrigé |
