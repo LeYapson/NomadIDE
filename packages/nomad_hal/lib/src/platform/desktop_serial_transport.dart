@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_libserialport/flutter_libserialport.dart';
@@ -37,8 +38,71 @@ class DesktopSerialTransport implements SerialTransport {
   @override
   bool get isSupported => true;
 
+  /// Délai au-delà duquel l'essai d'ouverture d'un port est abandonné.
+  static const Duration openProbeTimeout = Duration(seconds: 5);
+
+  /// Ports dont un essai d'ouverture est encore en cours dans son isolate. Tant qu'il n'est pas revenu (la
+  /// carte ne répond pas), un nouvel essai échouerait ou bloquerait aussi : on le refuse tout de suite. Dès que
+  /// l'appel bloqué revient (carte débranchée ou redémarrée), le port peut de nouveau être essayé.
+  final Set<String> _probing = {};
+
+  /// Ouvre puis ferme [path] dans un autre isolate. Faux si l'ouverture ne revient pas dans
+  /// [openProbeTimeout] ; si elle échoue franchement, vrai (le vrai message d'erreur est alors produit par
+  /// l'ouverture normale).
+  Future<bool> _respondsToOpen(String path, int baudRate) async {
+    if (_probing.contains(path)) return false;
+    _probing.add(path);
+    final probe = Isolate.run(() => _probeOpen(path, baudRate));
+    unawaited(probe.then<void>((_) {}, onError: (Object _) {}).whenComplete(() => _probing.remove(path)));
+    try {
+      await probe.timeout(openProbeTimeout);
+      return true;
+    } on TimeoutException {
+      return false;
+    } catch (_) {
+      return true; // échec rapide : l'ouverture normale donnera le message précis
+    }
+  }
+
+  static void _probeOpen(String path, int baudRate) {
+    final port = SerialPort(path);
+    try {
+      if (!port.openReadWrite()) return;
+      port.config = SerialPortConfig()..baudRate = baudRate;
+      port.close();
+    } finally {
+      port.dispose();
+    }
+  }
+
+  /// Délai au-delà duquel une énumération est abandonnée (le port défaillant est ignoré ce tour-ci).
+  static const Duration scanTimeout = Duration(seconds: 4);
+
+  Future<List<SerialDeviceInfo>>? _scanning;
+
   @override
-  Future<List<SerialDeviceInfo>> listDevices() async => _scan();
+  Future<List<SerialDeviceInfo>> listDevices() => _scanAsync();
+
+  /// L'énumération appelle l'OS pour chaque port (SetupAPI sous Windows), et un port qui se ré-énumère ou
+  /// répond mal peut bloquer l'appel plusieurs secondes, voire indéfiniment. Elle tourne donc dans un autre
+  /// isolate, avec un délai maximal : l'interface ne gèle plus. Une seule énumération à la fois : tant qu'une
+  /// précédente n'est pas revenue, on ne lance pas la suivante (sinon les isolates bloqués s'accumuleraient).
+  Future<List<SerialDeviceInfo>> _scanAsync() async {
+    final running = _scanning;
+    if (running != null) return running.timeout(scanTimeout, onTimeout: () => _lastScan);
+    final scan = Isolate.run(_scan).then((devices) => _lastScan = devices);
+    _scanning = scan;
+    unawaited(scan.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_scanning, scan)) _scanning = null;
+    }));
+    try {
+      return await scan.timeout(scanTimeout, onTimeout: () => _lastScan);
+    } catch (_) {
+      return _lastScan;
+    }
+  }
+
+  List<SerialDeviceInfo> _lastScan = const [];
 
   @override
   Stream<DeviceEvent> get deviceEvents => _events.stream;
@@ -51,6 +115,19 @@ class DesktopSerialTransport implements SerialTransport {
     bool rts = true,
   }) async {
     final path = device.systemPath ?? device.id;
+
+    // Deux appels de libserialport interrogent le pilote USB de façon synchrone et ne reviennent pas si la
+    // carte ne répond pas : `sp_get_port_by_name` (lecture des descripteurs USB, ~20 s) et `sp_open`
+    // (GetCommState). Sur l'isolate de l'interface, ils figent l'app. On les essaie donc d'abord dans un autre
+    // isolate, avec un délai, et on ne les appelle ici que si la carte a répondu.
+    if (!await _respondsToOpen(path, config.baudRate)) {
+      throw SerialOpenException(
+        "Impossible d'ouvrir $path : la carte ne répond pas. Débranchez puis rebranchez-la.",
+        code: SerialErrorCode.openFailed,
+        params: {'path': path, 'os': 'la carte ne répond pas'},
+      );
+    }
+
     final port = _portHandle(path);
     if (port == null) {
       throw SerialDeviceNotFoundException(
@@ -116,7 +193,7 @@ class DesktopSerialTransport implements SerialTransport {
   // Énumération
   // ---------------------------------------------------------------------------
 
-  List<SerialDeviceInfo> _scan() {
+  static List<SerialDeviceInfo> _scan() {
     final devices = <SerialDeviceInfo>[];
     for (final name in _filterNames(SerialPort.availablePorts)) {
       final info = _describe(name);
@@ -192,8 +269,10 @@ class DesktopSerialTransport implements SerialTransport {
   // ---------------------------------------------------------------------------
 
   void _startPolling() {
-    _known = {for (final d in _scan()) d.id: d};
-    _pollTimer = Timer.periodic(pollInterval, (_) => _poll());
+    unawaited(_scanAsync().then((devices) {
+      _known = {for (final d in devices) d.id: d};
+    }));
+    _pollTimer = Timer.periodic(pollInterval, (_) => unawaited(_poll()));
   }
 
   void _stopPolling() {
@@ -201,10 +280,11 @@ class DesktopSerialTransport implements SerialTransport {
     _pollTimer = null;
   }
 
-  // Énumération synchrone sur l'isolate UI : quelques ms en pratique.
-  // À déplacer dans un isolate si ça se voit dans les profils sous Windows.
-  void _poll() {
-    final current = {for (final d in _scan()) d.id: d};
+  Future<void> _poll() async {
+    // Une énumération encore en cours (port lent) : on attend le prochain tour plutôt que d'empiler.
+    if (_scanning != null) return;
+    final current = {for (final d in await _scanAsync()) d.id: d};
+    if (_pollTimer == null) return; // plus personne n'écoute
     for (final entry in current.entries) {
       if (!_known.containsKey(entry.key)) {
         _events.add(DeviceEvent(DeviceEventType.attached, entry.key, entry.value));
