@@ -32,6 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # flutter-action décompresse le SDK avec `unzip`, que le runner Windows n'a plus (échec « unzip: command not found »
+      # sur la 0.7.0, alors que la 0.6.0 passait).
+      - name: unzip (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
