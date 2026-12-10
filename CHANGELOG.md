@@ -2,6 +2,24 @@
 
 Les notes de chaque version sont reprises telles quelles dans la release GitHub.
 
+## [0.7.0] — Raspberry Pi Pico W
+
+- **Raspberry Pi Pico W** : nouvelle carte « Raspberry Pi Pico W » dans la liste des cartes compilables. Elle utilise
+  le même cœur que la Pico, mais avec la puce Wi-Fi activée (sans elle, `WiFi.h` ne trouve pas de radio et la LED de
+  la carte, reliée à cette puce, ne s'allume pas). Validé sur Windows : compilation locale et cloud, flash UF2 et
+  flash de MicroPython, mais sur une Pico simple : **l'essai Wi-Fi et le flash depuis Android restent à faire** avec
+  une vraie Pico W.
+- **Windows : l'app ne gèle plus quand une carte ne répond pas.** La recherche des ports série et leur ouverture
+  tournent hors de l'interface, avec un délai : une carte qui ne répond pas affiche « la carte ne répond pas,
+  débranchez puis rebranchez-la » au lieu de figer l'app pendant plusieurs secondes.
+- **Windows : dossier de secours pour les projets.** Quand l'accès contrôlé aux dossiers de Windows laisse créer le
+  dossier `NomadIDE` puis refuse d'y écrire, l'app bascule sur son dossier de secours au lieu d'échouer.
+- **Si vous utilisez un serveur de compilation** : mettez-le à jour pour compiler pour la Pico W (`git pull`,
+  puis redéploiement du service). Voir le README du service.
+- **En interne** : un interrupteur de diagnostic (`--dart-define=NOMAD_NO_SEMANTICS=true`, absent des versions
+  publiées) retire l'arbre d'accessibilité, pour contourner un plantage du moteur Flutter sous Windows quand un lecteur
+  d'accessibilité interroge la fenêtre pendant un changement d'écran.
+
 ## [0.6.0] — Visite guidée
 
 - **Visite guidée** : le tutoriel en quatre pages laisse place à une visite interactive sur les vrais écrans, en huit
