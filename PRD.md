@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Produit** | NomadIDE |
-| **Version du document** | 0.41 — I1 (Pico W) validée sur Windows |
+| **Version du document** | 0.42 — épopée J, agent de code IA (proposition) |
 | **Date** | 2026-10-01 |
 | **Statut du produit** | Étape 1 terminée (HAL USB/série + moniteur série) ; étape 2 en cours |
 | **Documents liés** | [README.md](README.md) · [ADR 0001 — Flutter](docs/adr/0001-stack-flutter.md) · [Politique de confidentialité](docs/privacy.html) |
@@ -47,6 +47,7 @@ Programmer un microcontrôleur oblige aujourd'hui à jongler entre plusieurs out
 - Gestionnaire de bibliothèques (équivalent de PlatformIO Library Manager).
 - Prise en charge des AVR/Arduino classiques (protocole STK500) et du DFU USB natif STM32 (autre protocole que celui de l'étape 3).
 - Accès USB-série sur iOS (impossible, voir §9).
+- Agent de code IA (épopée J) : proposition à valider, après la v1 ; l'app reste entièrement utilisable sans, et sans réseau.
 
 ## 3. Personas
 
@@ -312,6 +313,53 @@ L'auteur a reçu trois nouvelles familles de cartes (2026-12-05), pas encore dé
 
 ---
 
+### Épopée J — Agent de code IA (clé personnelle)
+
+L'auteur propose d'intégrer à NomadIDE un **agent de code** comparable à celui d'un éditeur de bureau : l'utilisateur branche **sa propre clé d'API**, et l'agent l'aide à écrire, compiler, corriger et tester son programme. Ce qui le distingue d'un agent d'éditeur classique : il dispose des **outils de l'app** (fichiers du projet, compilation, moniteur série, flash), donc il peut boucler jusqu'au matériel. Cette épopée est une **proposition à valider** (2026-12-14), pas une décision : chaque ligne dit ce qu'on sait, ce qu'on ignore et l'essai qui tranchera. Elle ne change pas le périmètre de la v1 (§2).
+
+Deux voies, **couplées** : (1) un **agent intégré**, avec un panneau de conversation dans l'app, qui appelle le fournisseur choisi avec la clé de l'utilisateur ; (2) un **serveur MCP** local qui expose les mêmes outils à un agent que l'utilisateur possède déjà (ordinateur seulement). Les deux passent par **les mêmes outils et les mêmes autorisations** : on les écrit une fois.
+
+| # | User story | Prio | Statut |
+|---|---|---|---|
+| J1 | Je veux saisir ma clé d'API (ou l'adresse d'un modèle local) et l'activer explicitement, avec un avertissement sur ce qui est envoyé. | M | 🔜 |
+| J2 | Je veux discuter avec l'agent dans l'app et lui demander d'expliquer une erreur de compilation, avec le fichier et la carte en contexte. | M | 🔜 |
+| J3 | Je veux que l'agent me propose des modifications de mes fichiers, que je vois sous forme de différences et que j'accepte ou refuse. | M | 🔜 |
+| J4 | Je veux que l'agent compile, lise les erreurs et corrige seul, dans une limite de tours que je règle. | S | 🔜 |
+| J5 | Je veux que l'agent lise la sortie du moniteur série pour vérifier que le programme fait ce qui était demandé. | S | 🔜 |
+| J6 | Je veux que l'agent ne puisse flasher une carte qu'après ma confirmation explicite, à chaque fois. | M | 🔜 |
+| J7 | Je veux, sur ordinateur, brancher l'agent de mon choix (serveur MCP local) aux outils de NomadIDE. | C | 🔜 |
+
+**Ce qu'on sait, ce qu'on ignore, l'essai qui tranche**
+
+- **Clé personnelle.** Les services d'IA s'utilisent avec une clé d'API facturée à l'usage par le fournisseur, sans frais pour NomadIDE. *Ignoré* : si le fournisseur autorise, dans une application tierce, la connexion par un abonnement grand public (offre de chat à prix fixe) : à lire dans ses conditions avant toute conception ; en attendant, **seules les clés d'API sont prévues**. *Essai* : lire les conditions de chaque fournisseur retenu et noter la date.
+- **Fournisseurs.** *À faire* : une interface unique, trois familles à essayer en premier : l'API d'Anthropic, les API compatibles OpenAI, et un modèle local (Ollama) pour qui veut rester hors ligne et ne rien envoyer. *Ignoré* : la qualité du code embarqué produit par un petit modèle local. *Essai* : le même projet (un Blink, puis un capteur sur I2C) demandé aux trois.
+- **Outils de l'agent.** *Lecture* : fichiers du projet, diagnostics de compilation, sortie du moniteur série, carte détectée. *Écriture* : modification de fichiers du projet (jamais hors du dossier du projet). *Actions* : compiler (local ou cloud, selon les réglages), flasher. Chaque outil a un niveau d'autorisation : lecture libre, écriture avec différence à accepter, flash avec confirmation à chaque fois.
+- **Boucle d'agent.** Envoyer la conversation et la liste des outils, exécuter ce que le modèle demande, renvoyer les résultats, recommencer, avec réponse en flux, annulation, plafond de tours et affichage de la consommation de jetons. *Ignoré* : le coût réel d'une session pour un débutant. *Essai* : mesurer sur trois scénarios et afficher l'ordre de grandeur avant d'activer.
+- **Sécurité du matériel.** Un mauvais firmware peut bloquer une carte (R7) ; l'app l'a déjà montré avec un port USB qui ne répond plus. L'agent ne flashe donc **jamais seul** (J6) et ne touche qu'à la carte que l'utilisateur a choisie.
+- **Confidentialité.** Le principe « aucun envoi réseau sans action explicite » (§4) s'applique : l'agent est **désactivé par défaut**, l'activation affiche ce qui part chez le fournisseur (conversation, extraits de fichiers, diagnostics) et rien ne part avant. La clé est stockée **chiffrée** dans le coffre du système (Windows, Android, macOS, Linux) : ce n'est pas encore le cas du jeton du service de compilation, à corriger au passage. *Essai* : vérifier que la clé n'apparaît ni dans les réglages exportés ni dans le journal de diagnostic.
+- **Serveur MCP (J7).** *À faire* : exposer les outils ci-dessus en MCP, sur 127.0.0.1, avec un jeton propre à la session, sans écoute sur le réseau. Ordinateur seulement : Android ne permet pas de faire tourner ce service pour un autre programme. *Ignoré* : l'effort pour que les confirmations (J3, J6) restent affichées dans NomadIDE quand l'agent est externe. Piste : toute action d'écriture ou de flash demandée par MCP passe par la même fenêtre de confirmation de l'app.
+- **Mobile.** Le panneau de conversation et la boucle d'agent ne dépendent pas de la plateforme : J1 à J6 sont visés sur téléphone aussi, la compilation passant par le service cloud (D5). *Ignoré* : l'ergonomie des différences à accepter sur un petit écran.
+
+**Points à trancher**
+
+1. *Clé personnelle seulement, ou offre d'IA incluse plus tard (lien avec l'épopée F) ?* Une offre incluse a un coût variable par utilisateur : **hors de cette épopée**.
+2. *Quels fournisseurs en premier ?* Proposition : Anthropic, compatibles OpenAI et modèle local, derrière une même interface.
+3. *Autonomie par défaut.* Proposition : écriture avec différence à accepter à chaque fois, avec option « accepter pour cette session » ; flash toujours confirmé.
+4. *Le serveur MCP (J7) dans la même livraison que l'agent intégré, ou après ?* Proposition : après J1 à J6, car il réutilise leurs outils.
+5. *Place dans la feuille de route* : après l'extension de cartes (épopée I) et sans toucher à la v1 (§2).
+
+**Critères d'acceptation** (une fois les points tranchés)
+
+- **J1** — *Étant donné* une installation neuve, *quand* je n'ai rien activé, *alors* aucune requête ne part vers un fournisseur d'IA ; *quand* j'active l'agent, *alors* l'app m'indique ce qui sera envoyé et où, et la clé est enregistrée chiffrée.
+- **J2** — *Étant donné* une compilation en échec, *quand* je demande à l'agent d'expliquer l'erreur, *alors* il répond en tenant compte du fichier, de la ligne et de la carte, et la réponse arrive au fil de l'eau.
+- **J3** — *Quand* l'agent propose de modifier un fichier, *alors* je vois la différence, et rien n'est écrit tant que je n'ai pas accepté ; il ne peut écrire que dans le dossier du projet.
+- **J4** — *Quand* je lui demande de corriger une erreur, *alors* il compile, relit les erreurs et recommence, et s'arrête au plafond de tours en me le disant.
+- **J5** — *Étant donné* une carte connectée, *quand* l'agent lit le moniteur série, *alors* il ne lit que la carte que j'ai choisie et pendant que je l'ai autorisé.
+- **J6** — *Quand* l'agent veut flasher, *alors* une confirmation s'affiche à chaque fois avec le nom de la carte et du fichier, et l'agent ne peut pas la valider lui-même.
+- **J7** — *Quand* j'active le serveur MCP, *alors* il n'écoute que sur 127.0.0.1 avec un jeton propre à la session, et les écritures et le flash demandés par un agent externe passent par les mêmes confirmations que J3 et J6.
+
+---
+
 ## 6. Matrice de compatibilité
 
 ### 6.1 Plateformes hôtes
@@ -438,6 +486,8 @@ L'utilisateur ouvre l'app, voit un bandeau expliquant que l'USB-série n'est pas
 | R7 | **Brick de carte** lors d'un flash interrompu. | Perte de confiance | Vérifications, avertissements, procédure de récupération documentée. |
 | R9 | **Bibliothèques tierces** (épopée H) : qualité inégale, licences variées, index Arduino volumineux pour un téléphone. | Bibliothèque qui ne compile pas, licence ignorée | Recherche côté serveur (le téléphone ne télécharge pas l'index entier), licence affichée (H7), versions figées par projet (H4), sélection de bibliothèques recommandées pour les capteurs courants. |
 | R10 | **Plantage sous Windows** : l'app peut se fermer brusquement en revenant sur l'onglet Éditeur. Analyse des quatre fichiers d'analyse (dumps) conservés par Windows sur le poste de développement, tous du 2026-10-06 (version 0.1.0.1, aucun depuis sur ce poste) : **corruption du tas mémoire** (`0xc0000374` en Release, le même défaut repéré par la bibliothèque C de débogage en Debug). Dans les deux dumps Release, le fil fautif traverse `serialport.dll` (libserialport) aux mêmes adresses (`+0xd910`, `+0x361f`) sous des appels natifs du moteur : le moteur n'est donc pas seul en cause, la bibliothèque des ports série est la piste principale (non prouvée : sans symboles, la corruption a pu avoir lieu plus tôt). Le plantage signalé depuis (0.4.0) vient sans doute de l'autre poste de l'auteur, où l'on soupçonne la machine elle-même (pilotes, matériel) : aucune trace de plantage depuis le 2026-10-06 sur le poste de développement, et les dumps de l'autre poste n'ont pas été analysés. **Non reproduit sur la 0.5.0** : l'auteur a rejoué sur le poste de développement, avec la version publiée, tous les scénarios qui plantaient, sans jamais obtenir de plantage (2026-11-17) ; ce n'est pas une preuve de correction, mais le risque est jugé lié à l'autre poste et n'est plus bloquant. | Perte du texte non enregistré, perte de confiance | Les brouillons sont écrits automatiquement (B5) et proposés à la réouverture. Pistes : (1) mesurer sans l'énumération des ports (elle tourne toutes les 1,5 s sur le fil de l'interface et décrit chaque port à chaque passage) ; (2) ne décrire un port que lorsqu'il apparaît ; (3) reproduire avec Application Verifier (PageHeap) pour avoir la pile exacte ; (4) un moteur Flutter plus récent ; avant tout, relever sur l'autre poste le module fautif et le code d'exception (Observateur d'événements, journal Application, source « Application Error ») pour savoir si c'est la même corruption du tas. |
+| R11 | **Agent IA et confidentialité** (épopée J) : le code du projet et les diagnostics partent chez un fournisseur tiers ; une clé d'API peut fuiter (réglages exportés, journal). | Perte de confiance, clé utilisée par un tiers | Désactivé par défaut, activation explicite qui dit ce qui part, clé dans le coffre du système, test qu'elle n'apparaît nulle part ailleurs. |
+| R12 | **Agent IA et matériel** (épopée J) : un agent qui flashe peut bloquer une carte ; un agent qui boucle peut coûter cher à l'utilisateur. | Carte inutilisable, facture imprévue | Flash toujours confirmé par l'utilisateur, jamais par l'agent ; plafond de tours ; consommation de jetons affichée. |
 
 **Décisions de cadrage (2026-10-01)**
 
@@ -477,6 +527,7 @@ L'utilisateur ouvre l'app, voit un bandeau expliquant que l'USB-série n'est pas
 | **M3d** — Étape 3 | Bibliothèques MicroPython (sans serveur) | H1, H2, H5, H6, H7 | 🧪 H1 et H2 validés sur ESP32 (Android) ; H6 et H7 écrits et testés ; reste H5 (exemples) |
 | **M3b** — Étape 3 | Service de compilation cloud, compte, quotas, abonnement | D5, F1–F4, H3, H4 | 🧪 D5, H3 et H4 validés ; restent F1–F4 (comptes, quotas, abonnement), qui attendent les décisions sur les limites gratuites, les prix et le paiement (licence et offre Fondateur décidées) |
 | **M5** — Après M3d | Extension de cartes : Pico W, nice!nano v2.0 (nRF52840), Nucleo-F401RE | I1–I4 | 🔜 I1 (Pico W) : flash et compilation validés sur une Pico simple, Wi-Fi à valider sur une vraie Pico W ; nice!nano et Nucleo pas encore déballées, étude à valider sur les cartes |
+| **M6** — Après M5 | Agent de code IA avec clé personnelle : conversation, modifications à valider, compilation, moniteur série, flash confirmé ; serveur MCP | J1–J7 | 🔜 proposition du 2026-12-14, à valider (points à trancher dans l'épopée J) |
 | Post-v1 | Flash STM32 (AN3155) | D3 | 🔜 |
 | **M4** — Étape 4 | CI/CD, signature et distribution (Play Store, MSIX, notarisation macOS), mises à jour | E1, E4, E5 | 🧪 CI (analyse et tests) ; workflow de release desktop ; releases publiées sur GitHub depuis la 0.1.0 pour Windows, Linux et macOS, et pour Android depuis la 0.1.1 (APK signés avec une clé stable, App Bundle pour le Play Store) ; identifiant Android définitif `dev.nomadide.app` (0.4.1) ; **Play Store : fiche prête** (textes FR/EN, icône 512, image de présentation, 6 captures FR et 6 EN dans `docs/`, politique de confidentialité et page d'accueil en ligne, formulaires de la Play Console remplis) ; restent le **test fermé** (12 testeurs pendant 14 jours avant de pouvoir publier), la signature de l'app Windows, la notarisation macOS et le MSIX |
 
@@ -529,3 +580,4 @@ Les dates ne sont pas fixées : les jalons avancent par versions publiées (0.1.
 | 0.39 | 2026-11-20 | Épopée F : deux points tranchés — licence (tout ce qui existe reste en MIT, y compris le moteur de compilation ; seul le code des comptes, quotas et facturation est privé) et offre Fondateur (conservée, limitée à 100 places, « à vie » = tant que le service existe, 60 compilations par jour). Restent à valider : prix et quotas (après mesure du coût réel), jeton d'appareil, paiement, conformité |
 | 0.40 | 2026-12-05 | Épopée I (extension de cartes : Pico W, nice!nano v2.0, Nucleo-F401RE) et jalon M5 : étude à valider sur le matériel, avec ce qu'on sait, ce qu'on ignore et l'essai qui tranche ; trois points à trancher ; deux lignes ajoutées au §6.3. Aucune décision prise |
 | 0.41 | 2026-12-07 | I1 (Pico W) : carte « Raspberry Pi Pico W » ajoutée aux cartes compilables, compilation locale et cloud validées, flash UF2 et MicroPython validés, **sur une Pico simple** (la carte reçue s'est révélée sans puce Wi-Fi) ; essai Wi-Fi et Android restent à faire avec une vraie Pico W. Gel de l'app sous Windows sur un port qui ne répond pas, corrigé |
+| 0.42 | 2026-12-14 | Épopée J (agent de code IA avec clé personnelle, panneau de conversation et serveur MCP aux mêmes outils et mêmes autorisations) et jalon M6 : proposition à valider, avec ce qu'on sait, ce qu'on ignore et l'essai qui tranche ; cinq points à trancher ; risques R11 et R12 ; un non-objectif ajouté. Aucune décision prise |
