@@ -21,6 +21,21 @@ class Uf2Drive {
   /// Vrai pour le BOOTSEL d'un RP2040 / RP2350.
   bool get isRaspberryPi => boardId.startsWith('RPI-RP2') || boardId.startsWith('RP2350');
 
+  /// Vrai pour le bootloader UF2 d'Adafruit sur nRF52840 (nice!nano : `nRF52840-nicenano`).
+  bool get isNrf52840 => boardId.startsWith('nRF52840');
+
+  /// Disque d'une carte que l'app sait flasher.
+  bool get isSupported => isRaspberryPi || isNrf52840;
+
+  /// Ce disque accepte-t-il un fichier visant [family] ? Un fichier sans famille connue est accepté par
+  /// toute carte prise en charge (le bootloader trie lui-même les blocs).
+  bool accepts(Uf2Family family) {
+    if (family == Uf2Family.unknown) return isSupported;
+    if (family.isRaspberryPi) return isRaspberryPi;
+    if (family == Uf2Family.nrf52840) return isNrf52840;
+    return false;
+  }
+
   /// Lit `INFO_UF2.TXT` ; renvoie `null` si [text] n'en est pas un.
   static Uf2Drive? parseInfo(String path, String text) {
     String? field(String name) {

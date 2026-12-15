@@ -189,7 +189,7 @@ class FlashController extends Notifier<FlashState> {
       return;
     }
     try {
-      final drive = (await _flasher.findDrives()).where((d) => d.isRaspberryPi).firstOrNull;
+      final drive = (await _flasher.findDrives()).where((d) => d.isSupported).firstOrNull;
       if (!ref.mounted || state.working) return;
       if (drive?.path != state.drive?.path) state = state.copyWith(drive: drive);
     } catch (_) {
@@ -234,7 +234,17 @@ class FlashController extends Notifier<FlashState> {
     final timeouts = ref.read(uf2TimeoutsProvider);
     state = state.copyWith(phase: FlashPhase.touching, done: 0, total: file.bytes.length, message: null);
     try {
-      var drive = (await _flasher.findDrives()).where((d) => d.isRaspberryPi).firstOrNull;
+      if (file.family != Uf2Family.unknown && !file.family.hasUf2Drive) {
+        _fail(l10n.flashWrongFamily(file.family.label));
+        return;
+      }
+      final drives = await _flasher.findDrives();
+      var drive = drives.where((d) => d.accepts(file.family)).firstOrNull;
+      // Une carte est en bootloader, mais pour une autre puce : on ne la touche pas.
+      if (drive == null && drives.any((d) => d.isSupported)) {
+        _fail(l10n.flashWrongFamily(file.family.label));
+        return;
+      }
 
       if (drive == null) {
         final device = state.selectedDevice;
@@ -242,28 +252,38 @@ class FlashController extends Notifier<FlashState> {
           _fail(l10n.flashNoDrive);
           return;
         }
-        // 1. Touch 1200 bauds (Arduino, SDK Pico) ; 2. à défaut, `machine.bootloader()` (MicroPython,
-        // qui ne connaît pas le touch).
-        await _touch(device);
-        if (!ref.mounted) return;
-        state = state.copyWith(phase: FlashPhase.waitingDrive);
-        drive = await _flasher.waitForDrive(timeout: timeouts.touch, where: (d) => d.isRaspberryPi);
-        if (!ref.mounted) return;
+        if (file.family == Uf2Family.nrf52840) {
+          // nRF52840 (nice!nano) : pas de touch 1200 bauds, qui met le bootloader d'Adafruit en mode DFU
+          // série, sans disque. CircuitPython sait redémarrer dans le mode UF2 (avec disque) : on le lui demande.
+          await _uf2FromCircuitPython(device);
+          if (!ref.mounted) return;
+          state = state.copyWith(phase: FlashPhase.waitingDrive);
+          drive = await _flasher.waitForDrive(timeout: timeouts.drive, where: (d) => d.accepts(file.family));
+          if (!ref.mounted) return;
+          if (drive == null) {
+            _fail(l10n.flashNoDrive);
+            return;
+          }
+        }
+        // RP2040 : 1. touch 1200 bauds (Arduino, SDK Pico) ; 2. à défaut, `machine.bootloader()`
+        // (MicroPython, qui ne connaît pas le touch).
+        if (drive == null) {
+          await _touch(device);
+          if (!ref.mounted) return;
+          state = state.copyWith(phase: FlashPhase.waitingDrive);
+          drive = await _flasher.waitForDrive(timeout: timeouts.touch, where: (d) => d.accepts(file.family));
+          if (!ref.mounted) return;
+        }
         if (drive == null) {
           await _bootloaderFromRepl(device);
           if (!ref.mounted) return;
-          drive = await _flasher.waitForDrive(timeout: timeouts.drive, where: (d) => d.isRaspberryPi);
+          drive = await _flasher.waitForDrive(timeout: timeouts.drive, where: (d) => d.accepts(file.family));
           if (!ref.mounted) return;
         }
         if (drive == null) {
           _fail(l10n.flashNoDrive);
           return;
         }
-      }
-
-      if (file.family != Uf2Family.unknown && !file.family.isRaspberryPi) {
-        _fail(l10n.flashWrongFamily(file.family.label));
-        return;
       }
 
       state = state.copyWith(drive: drive, phase: FlashPhase.copying, done: 0, total: file.bytes.length);
@@ -421,6 +441,34 @@ class FlashController extends Notifier<FlashState> {
       connection = await _transport.open(device);
       await connection.write(Uint8List.fromList(_enterBootloaderCommand.codeUnits));
       await Future<void>.delayed(const Duration(milliseconds: 300));
+    } finally {
+      try {
+        await connection?.close();
+      } catch (_) {
+        // carte déjà repartie
+      }
+    }
+  }
+
+  /// Demande à CircuitPython de redémarrer dans le bootloader UF2 (celui qui présente un disque) : Ctrl-C
+  /// pour arrêter le programme en cours, une touche pour entrer dans le REPL, puis la commande. La carte
+  /// disparaît aussitôt : une erreur à la fermeture est normale. Sans CircuitPython sur la carte, rien ne se
+  /// passe et l'utilisateur reçoit la marche à suivre manuelle.
+  Future<void> _uf2FromCircuitPython(SerialDeviceInfo device) async {
+    SerialConnection? connection;
+    Future<void> send(String text) => connection!.write(Uint8List.fromList(text.codeUnits));
+    try {
+      connection = await _transport.open(device);
+      await send('\x03\x03');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await send('\r');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await send('import microcontroller\r\n'
+          'microcontroller.on_next_reset(microcontroller.RunMode.UF2)\r\n'
+          'microcontroller.reset()\r\n');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    } catch (_) {
+      // carte déjà repartie, ou port refusé : l'attente du disque dira si ça a marché
     } finally {
       try {
         await connection?.close();

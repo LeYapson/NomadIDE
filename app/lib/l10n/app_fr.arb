@@ -562,8 +562,8 @@
   },
   "flashFamilyUnknown": "famille non précisée",
   "flashStepBoard": "Carte",
-  "flashBoardHint": "La carte redémarre toute seule en mode BOOTSEL. Sinon : maintenez le bouton BOOTSEL, branchez le câble USB, puis relâchez.",
-  "flashDriveFound": "Disque BOOTSEL détecté : {drive} ({board})",
+  "flashBoardHint": "La carte redémarre toute seule en bootloader. Sinon : Raspberry Pi Pico, maintenez le bouton BOOTSEL en branchant le câble USB, puis relâchez ; nice!nano, reliez deux fois rapidement la broche RST à GND.",
+  "flashDriveFound": "Disque du bootloader détecté : {drive} ({board})",
   "@flashDriveFound": {
     "placeholders": {
       "drive": {
@@ -574,11 +574,11 @@
       }
     }
   },
-  "flashDriveNone": "Aucun disque BOOTSEL détecté pour l’instant.",
+  "flashDriveNone": "Aucun disque de bootloader détecté pour l’instant.",
   "flashStepRun": "Écriture",
   "flashRun": "Flasher",
-  "flashPhaseTouching": "Redémarrage de la carte en mode BOOTSEL…",
-  "flashPhaseWaiting": "Attente du disque BOOTSEL…",
+  "flashPhaseTouching": "Redémarrage de la carte en bootloader…",
+  "flashPhaseWaiting": "Attente du disque du bootloader…",
   "flashPhaseCopying": "Copie vers la carte… {percent} %",
   "@flashPhaseCopying": {
     "placeholders": {
@@ -597,7 +597,7 @@
     }
   },
   "flashNoReboot": "Le fichier a été copié mais la carte n’a pas redémarré : elle a sans doute refusé le programme (mauvaise puce ?). Vérifiez que le fichier est prévu pour cette carte.",
-  "flashNoDrive": "Aucun disque BOOTSEL n’est apparu. Maintenez le bouton BOOTSEL, branchez le câble USB puis relâchez, et recommencez.",
+  "flashNoDrive": "Aucun disque de bootloader n’est apparu. Raspberry Pi Pico : maintenez BOOTSEL en branchant le câble USB, puis relâchez. nice!nano : reliez deux fois rapidement RST à GND. Puis recommencez.",
   "flashCopyFailed": "Copie interrompue à {done} sur {total} octets ({cause}). La carte peut contenir un programme incomplet : débranchez-la, maintenez BOOTSEL en la rebranchant, puis recommencez.",
   "@flashCopyFailed": {
     "placeholders": {
@@ -620,7 +620,7 @@
       }
     }
   },
-  "flashWrongFamily": "Ce fichier est prévu pour une autre puce ({family}) que cette carte Raspberry Pi RP2.",
+  "flashWrongFamily": "Ce fichier est prévu pour une autre puce ({family}) que la carte en bootloader.",
   "@flashWrongFamily": {
     "placeholders": {
       "family": {
@@ -636,7 +636,7 @@
       }
     }
   },
-  "flashTargetRp2": "RP2040 (.uf2)",
+  "flashTargetRp2": "UF2 (RP2040, nRF52840)",
   "flashTargetEsp": "ESP (.bin)",
   "espPickFile": "Choisir un fichier .bin",
   "espFileInfo": "{amount}",

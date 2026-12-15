@@ -1314,19 +1314,19 @@ abstract class AppLocalizations {
   /// No description provided for @flashBoardHint.
   ///
   /// In fr, this message translates to:
-  /// **'La carte redémarre toute seule en mode BOOTSEL. Sinon : maintenez le bouton BOOTSEL, branchez le câble USB, puis relâchez.'**
+  /// **'La carte redémarre toute seule en bootloader. Sinon : Raspberry Pi Pico, maintenez le bouton BOOTSEL en branchant le câble USB, puis relâchez ; nice!nano, reliez deux fois rapidement la broche RST à GND.'**
   String get flashBoardHint;
 
   /// No description provided for @flashDriveFound.
   ///
   /// In fr, this message translates to:
-  /// **'Disque BOOTSEL détecté : {drive} ({board})'**
+  /// **'Disque du bootloader détecté : {drive} ({board})'**
   String flashDriveFound(String drive, String board);
 
   /// No description provided for @flashDriveNone.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun disque BOOTSEL détecté pour l’instant.'**
+  /// **'Aucun disque de bootloader détecté pour l’instant.'**
   String get flashDriveNone;
 
   /// No description provided for @flashStepRun.
@@ -1344,13 +1344,13 @@ abstract class AppLocalizations {
   /// No description provided for @flashPhaseTouching.
   ///
   /// In fr, this message translates to:
-  /// **'Redémarrage de la carte en mode BOOTSEL…'**
+  /// **'Redémarrage de la carte en bootloader…'**
   String get flashPhaseTouching;
 
   /// No description provided for @flashPhaseWaiting.
   ///
   /// In fr, this message translates to:
-  /// **'Attente du disque BOOTSEL…'**
+  /// **'Attente du disque du bootloader…'**
   String get flashPhaseWaiting;
 
   /// No description provided for @flashPhaseCopying.
@@ -1380,7 +1380,7 @@ abstract class AppLocalizations {
   /// No description provided for @flashNoDrive.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun disque BOOTSEL n’est apparu. Maintenez le bouton BOOTSEL, branchez le câble USB puis relâchez, et recommencez.'**
+  /// **'Aucun disque de bootloader n’est apparu. Raspberry Pi Pico : maintenez BOOTSEL en branchant le câble USB, puis relâchez. nice!nano : reliez deux fois rapidement RST à GND. Puis recommencez.'**
   String get flashNoDrive;
 
   /// No description provided for @flashCopyFailed.
@@ -1398,7 +1398,7 @@ abstract class AppLocalizations {
   /// No description provided for @flashWrongFamily.
   ///
   /// In fr, this message translates to:
-  /// **'Ce fichier est prévu pour une autre puce ({family}) que cette carte Raspberry Pi RP2.'**
+  /// **'Ce fichier est prévu pour une autre puce ({family}) que la carte en bootloader.'**
   String flashWrongFamily(String family);
 
   /// No description provided for @flashReadFailed.
@@ -1410,7 +1410,7 @@ abstract class AppLocalizations {
   /// No description provided for @flashTargetRp2.
   ///
   /// In fr, this message translates to:
-  /// **'RP2040 (.uf2)'**
+  /// **'UF2 (RP2040, nRF52840)'**
   String get flashTargetRp2;
 
   /// No description provided for @flashTargetEsp.

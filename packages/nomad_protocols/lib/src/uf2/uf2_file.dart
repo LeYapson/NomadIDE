@@ -28,6 +28,9 @@ enum Uf2Family {
         rp2040 || rp2350Arm || rp2350Riscv || rp2350Absolute || rp2Data => true,
         _ => false,
       };
+
+  /// Puces dont l'app sait copier un fichier UF2 sur le disque du bootloader (RP2040 / RP2350, nRF52840).
+  bool get hasUf2Drive => isRaspberryPi || this == nrf52840;
 }
 
 /// Un bloc de données d'un fichier UF2 : l'adresse où l'écrire et son contenu.
