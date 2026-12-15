@@ -709,15 +709,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get flashBoardHint =>
-      'The board restarts into BOOTSEL by itself. Otherwise: hold the BOOTSEL button, plug in the USB cable, then release.';
+      'The board restarts into its bootloader by itself. Otherwise: Raspberry Pi Pico, hold the BOOTSEL button while plugging in the USB cable, then release; nice!nano, connect the RST pin to GND twice quickly.';
 
   @override
   String flashDriveFound(String drive, String board) {
-    return 'BOOTSEL drive found: $drive ($board)';
+    return 'Bootloader drive found: $drive ($board)';
   }
 
   @override
-  String get flashDriveNone => 'No BOOTSEL drive detected yet.';
+  String get flashDriveNone => 'No bootloader drive detected yet.';
 
   @override
   String get flashStepRun => 'Writing';
@@ -726,10 +726,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get flashRun => 'Flash';
 
   @override
-  String get flashPhaseTouching => 'Restarting the board into BOOTSEL mode…';
+  String get flashPhaseTouching => 'Restarting the board into its bootloader…';
 
   @override
-  String get flashPhaseWaiting => 'Waiting for the BOOTSEL drive…';
+  String get flashPhaseWaiting => 'Waiting for the bootloader drive…';
 
   @override
   String flashPhaseCopying(int percent) {
@@ -750,7 +750,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get flashNoDrive =>
-      'No BOOTSEL drive appeared. Hold the BOOTSEL button, plug in the USB cable, then release, and try again.';
+      'No bootloader drive appeared. Raspberry Pi Pico: hold BOOTSEL while plugging in the USB cable, then release. nice!nano: connect RST to GND twice quickly. Then try again.';
 
   @override
   String flashCopyFailed(int done, int total, String cause) {
@@ -764,7 +764,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String flashWrongFamily(String family) {
-    return 'This file is made for a different chip ($family) than this Raspberry Pi RP2 board.';
+    return 'This file is made for a different chip ($family) than the board in bootloader mode.';
   }
 
   @override
@@ -773,7 +773,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get flashTargetRp2 => 'RP2040 (.uf2)';
+  String get flashTargetRp2 => 'UF2 (RP2040, nRF52840)';
 
   @override
   String get flashTargetEsp => 'ESP (.bin)';

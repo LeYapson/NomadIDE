@@ -713,15 +713,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get flashBoardHint =>
-      'La carte redémarre toute seule en mode BOOTSEL. Sinon : maintenez le bouton BOOTSEL, branchez le câble USB, puis relâchez.';
+      'La carte redémarre toute seule en bootloader. Sinon : Raspberry Pi Pico, maintenez le bouton BOOTSEL en branchant le câble USB, puis relâchez ; nice!nano, reliez deux fois rapidement la broche RST à GND.';
 
   @override
   String flashDriveFound(String drive, String board) {
-    return 'Disque BOOTSEL détecté : $drive ($board)';
+    return 'Disque du bootloader détecté : $drive ($board)';
   }
 
   @override
-  String get flashDriveNone => 'Aucun disque BOOTSEL détecté pour l’instant.';
+  String get flashDriveNone =>
+      'Aucun disque de bootloader détecté pour l’instant.';
 
   @override
   String get flashStepRun => 'Écriture';
@@ -730,10 +731,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get flashRun => 'Flasher';
 
   @override
-  String get flashPhaseTouching => 'Redémarrage de la carte en mode BOOTSEL…';
+  String get flashPhaseTouching => 'Redémarrage de la carte en bootloader…';
 
   @override
-  String get flashPhaseWaiting => 'Attente du disque BOOTSEL…';
+  String get flashPhaseWaiting => 'Attente du disque du bootloader…';
 
   @override
   String flashPhaseCopying(int percent) {
@@ -754,7 +755,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get flashNoDrive =>
-      'Aucun disque BOOTSEL n’est apparu. Maintenez le bouton BOOTSEL, branchez le câble USB puis relâchez, et recommencez.';
+      'Aucun disque de bootloader n’est apparu. Raspberry Pi Pico : maintenez BOOTSEL en branchant le câble USB, puis relâchez. nice!nano : reliez deux fois rapidement RST à GND. Puis recommencez.';
 
   @override
   String flashCopyFailed(int done, int total, String cause) {
@@ -768,7 +769,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String flashWrongFamily(String family) {
-    return 'Ce fichier est prévu pour une autre puce ($family) que cette carte Raspberry Pi RP2.';
+    return 'Ce fichier est prévu pour une autre puce ($family) que la carte en bootloader.';
   }
 
   @override
@@ -777,7 +778,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get flashTargetRp2 => 'RP2040 (.uf2)';
+  String get flashTargetRp2 => 'UF2 (RP2040, nRF52840)';
 
   @override
   String get flashTargetEsp => 'ESP (.bin)';
