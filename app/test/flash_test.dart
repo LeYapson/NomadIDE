@@ -168,6 +168,49 @@ void main() {
     expect(File('${pico.path}/esp.uf2').existsSync(), isFalse);
   });
 
+  test('nice!nano en bootloader : un fichier nRF52840 est copié sur son disque', () async {
+    await File('${pico.path}/INFO_UF2.TXT').writeAsString(
+        'UF2 Bootloader 0.6.0\r\nModel: nice!nano\r\nBoard-ID: nRF52840-nicenano\r\nSoftDevice: S140 version 6.1.1\r\n');
+    await controller().refresh();
+    expect(state().drive?.boardId, 'nRF52840-nicenano');
+
+    nextPick = (name: 'blink.uf2', bytes: _uf2(family: 0xADA52840));
+    await controller().pickFile();
+    final reboot = bootloaderReboots(state().file!.bytes.length);
+    await controller().flash();
+    await reboot;
+
+    expect(state().phase, FlashPhase.done);
+    expect(transport.opened, isEmpty);
+  });
+
+  test('nice!nano sous CircuitPython : pas de touch 1200 bauds, la carte est passée en UF2 par le REPL', () async {
+    nextPick = (name: 'blink.uf2', bytes: _uf2(family: 0xADA52840));
+    await controller().pickFile();
+    // Le disque n'apparaît qu'une fois la commande envoyée et le port fermé.
+    unawaited(Future<void>.delayed(const Duration(milliseconds: 1200), () async {
+      await File('${pico.path}/INFO_UF2.TXT')
+          .writeAsString('UF2 Bootloader 0.6.0\r\nModel: nice!nano\r\nBoard-ID: nRF52840-nicenano\r\n');
+      await bootloaderReboots(_uf2().length);
+    }));
+
+    await controller().flash();
+
+    expect(transport.opened, hasLength(1));
+    expect(transport.opened.single.config.baudRate, isNot(1200));
+    expect(state().phase, FlashPhase.done);
+  });
+
+  test('un fichier nRF52840 n\'est pas copié sur une carte RP2 en BOOTSEL', () async {
+    await File('${pico.path}/INFO_UF2.TXT').writeAsString(_info);
+    nextPick = (name: 'nrf.uf2', bytes: _uf2(family: 0xADA52840));
+    await controller().pickFile();
+    await controller().flash();
+    expect(state().phase, FlashPhase.failed);
+    expect(state().message, contains('nRF52840'));
+    expect(File('${pico.path}/nrf.uf2').existsSync(), isFalse);
+  });
+
   test('copie terminée sans redémarrage : message d\'avertissement', () async {
     await File('${pico.path}/INFO_UF2.TXT').writeAsString(_info);
     container.dispose();

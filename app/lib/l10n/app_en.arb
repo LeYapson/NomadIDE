@@ -562,8 +562,8 @@
   },
   "flashFamilyUnknown": "family not specified",
   "flashStepBoard": "Board",
-  "flashBoardHint": "The board restarts into BOOTSEL by itself. Otherwise: hold the BOOTSEL button, plug in the USB cable, then release.",
-  "flashDriveFound": "BOOTSEL drive found: {drive} ({board})",
+  "flashBoardHint": "The board restarts into its bootloader by itself. Otherwise: Raspberry Pi Pico, hold the BOOTSEL button while plugging in the USB cable, then release; nice!nano, connect the RST pin to GND twice quickly.",
+  "flashDriveFound": "Bootloader drive found: {drive} ({board})",
   "@flashDriveFound": {
     "placeholders": {
       "drive": {
@@ -574,11 +574,11 @@
       }
     }
   },
-  "flashDriveNone": "No BOOTSEL drive detected yet.",
+  "flashDriveNone": "No bootloader drive detected yet.",
   "flashStepRun": "Writing",
   "flashRun": "Flash",
-  "flashPhaseTouching": "Restarting the board into BOOTSEL mode…",
-  "flashPhaseWaiting": "Waiting for the BOOTSEL drive…",
+  "flashPhaseTouching": "Restarting the board into its bootloader…",
+  "flashPhaseWaiting": "Waiting for the bootloader drive…",
   "flashPhaseCopying": "Copying to the board… {percent}%",
   "@flashPhaseCopying": {
     "placeholders": {
@@ -597,7 +597,7 @@
     }
   },
   "flashNoReboot": "The file was copied but the board did not restart: it probably refused the program (wrong chip?). Check that the file is made for this board.",
-  "flashNoDrive": "No BOOTSEL drive appeared. Hold the BOOTSEL button, plug in the USB cable, then release, and try again.",
+  "flashNoDrive": "No bootloader drive appeared. Raspberry Pi Pico: hold BOOTSEL while plugging in the USB cable, then release. nice!nano: connect RST to GND twice quickly. Then try again.",
   "flashCopyFailed": "Copy interrupted at {done} of {total} bytes ({cause}). The board may hold an incomplete program: unplug it, hold BOOTSEL while plugging it back in, then try again.",
   "@flashCopyFailed": {
     "placeholders": {
@@ -620,7 +620,7 @@
       }
     }
   },
-  "flashWrongFamily": "This file is made for a different chip ({family}) than this Raspberry Pi RP2 board.",
+  "flashWrongFamily": "This file is made for a different chip ({family}) than the board in bootloader mode.",
   "@flashWrongFamily": {
     "placeholders": {
       "family": {
@@ -636,7 +636,7 @@
       }
     }
   },
-  "flashTargetRp2": "RP2040 (.uf2)",
+  "flashTargetRp2": "UF2 (RP2040, nRF52840)",
   "flashTargetEsp": "ESP (.bin)",
   "espPickFile": "Choose a .bin file",
   "espFileInfo": "{amount}",

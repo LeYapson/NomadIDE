@@ -97,6 +97,33 @@ void main() {
       expect(d.isRaspberryPi, isTrue);
     });
 
+    test('nice!nano : bootloader UF2 d\'Adafruit, accepte le nRF52840 et rien d\'autre', () {
+      const nice = 'UF2 Bootloader 0.6.0 lib/nrfx (v2.0.0)\r\nModel: nice!nano\r\nBoard-ID: nRF52840-nicenano\r\n'
+          'SoftDevice: S140 version 6.1.1\r\nDate: Jun 19 2021\r\n';
+      final d = Uf2Drive.parseInfo('D:\\', nice)!;
+      expect(d.boardId, 'nRF52840-nicenano');
+      expect(d.version, '0.6.0');
+      expect(d.isNrf52840, isTrue);
+      expect(d.isRaspberryPi, isFalse);
+      expect(d.isSupported, isTrue);
+      expect(d.accepts(Uf2Family.nrf52840), isTrue);
+      expect(d.accepts(Uf2Family.unknown), isTrue);
+      expect(d.accepts(Uf2Family.rp2040), isFalse);
+      expect(d.accepts(Uf2Family.esp32s3), isFalse);
+    });
+
+    test('BOOTSEL du RP2040 : refuse un fichier nRF52840', () {
+      final d = Uf2Drive.parseInfo('E:\\', infoText)!;
+      expect(d.accepts(Uf2Family.rp2040), isTrue);
+      expect(d.accepts(Uf2Family.nrf52840), isFalse);
+    });
+
+    test('un disque UF2 inconnu n\'est pas pris en charge', () {
+      final d = Uf2Drive.parseInfo('F:\\', 'UF2 Bootloader v1\r\nModel: X\r\nBoard-ID: SAMD21-Foo\r\n')!;
+      expect(d.isSupported, isFalse);
+      expect(d.accepts(Uf2Family.unknown), isFalse);
+    });
+
     test('un autre texte n\'est pas un disque UF2', () {
       expect(Uf2Drive.parseInfo('E:\\', 'bonjour'), isNull);
     });
