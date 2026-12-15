@@ -84,6 +84,24 @@ void main() {
     expect(main.size, 42);
   });
 
+  test('list prévoit CircuitPython, qui n\'a pas os.ilistdir : os.listdir et os.stat', () async {
+    String? sent;
+    final cp = FakeRawReplBoard(run: (code) {
+      sent = code;
+      return (stdout: 'd|-1|lib\r\nf|12|code.py\r\n', stderr: '', hang: false);
+    });
+    final cpRepl = RawRepl(cp, options: fast);
+    await cpRepl.enter();
+    final entries = await MicroPythonFs(cpRepl).list('/lib');
+
+    expect(sent, contains("hasattr(os,'ilistdir')"));
+    expect(sent, contains("os.listdir('/lib')"));
+    expect(sent, contains("os.stat('/lib/'+n)"));
+    expect(entries.map((e) => e.name), ['lib', 'code.py']);
+    expect(entries.last.size, 12);
+    await cpRepl.dispose();
+  });
+
   test('exists renvoie vrai/faux sans lever pour un fichier absent', () async {
     disk.files['/x'] = Uint8List(1);
 
