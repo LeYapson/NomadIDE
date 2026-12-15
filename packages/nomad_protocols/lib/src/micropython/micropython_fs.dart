@@ -37,10 +37,17 @@ class MicroPythonFs {
   static const _b64Import = 'try:\n import binascii as b\nexcept ImportError:\n import ubinascii as b\n';
 
   Future<List<RemoteEntry>> list(String path) async {
+    // `os.ilistdir` est propre à MicroPython ; CircuitPython n'a que `os.listdir`, complété par `os.stat`.
+    final prefix = path.endsWith('/') ? path : '$path/';
     final out = await _run(
       'import os\n'
-      'for e in os.ilistdir(${_py(path)}):\n'
-      " print('d' if e[1]&0x4000 else 'f',e[3] if len(e)>3 else -1,e[0],sep='|')\n",
+      "if hasattr(os,'ilistdir'):\n"
+      ' for e in os.ilistdir(${_py(path)}):\n'
+      "  print('d' if e[1]&0x4000 else 'f',e[3] if len(e)>3 else -1,e[0],sep='|')\n"
+      'else:\n'
+      ' for n in os.listdir(${_py(path)}):\n'
+      '  s=os.stat(${_py(prefix)}+n)\n'
+      "  print('d' if s[0]&0x4000 else 'f',-1 if s[0]&0x4000 else s[6],n,sep='|')\n",
     );
     final entries = <RemoteEntry>[];
     for (final line in const LineSplitter().convert(out)) {
