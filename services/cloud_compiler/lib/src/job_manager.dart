@@ -7,6 +7,7 @@ import 'package:nomad_compile_api/nomad_compile_api.dart';
 import 'package:path/path.dart' as p;
 
 import 'artifacts.dart';
+import 'board_support.dart';
 import 'config.dart';
 import 'libraries/library_cache.dart';
 import 'libraries/library_index.dart';
@@ -93,6 +94,7 @@ class JobManager {
         maxFiles: config.maxProjectFiles,
         maxBytes: config.maxProjectBytes,
       );
+      prepareSketch(project.sketchDir, project.sketchName, board);
       Directory(p.join(dir.path, 'out')).createSync();
       // Le conteneur tourne avec un autre utilisateur : il doit pouvoir écrire ses résultats.
       _makeWorldWritable(Directory(p.join(dir.path, 'out')));
@@ -228,6 +230,7 @@ class JobManager {
       } else if (outcome.exitCode != 0) {
         _finish(job, BuildState.failed, message: job.diagnostics.any((d) => d.severity == DiagnosticSeverity.error) ? null : 'La compilation a échoué (code ${outcome.exitCode}).');
       } else {
+        await convertOutputs(job.outDir, job.board);
         job.artifacts = await collectArtifacts(job.outDir, job.board);
         final flashable = job.artifacts.any((a) => a.info.role != ArtifactRole.debug);
         _finish(

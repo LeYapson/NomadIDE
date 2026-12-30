@@ -1,7 +1,8 @@
 # Service de compilation NomadIDE
 
 Reçoit un projet Arduino (zip), le compile dans un conteneur Docker verrouillé avec `arduino-cli`, et renvoie
-les binaires. Cartes : ESP32, ESP32-S2, ESP32-S3, RP2040 (Pico, Badger 2040) et Raspberry Pi Pico W. Le contrat d'API partagé avec l'app est dans
+les binaires. Cartes : ESP32, ESP32-S2, ESP32-S3, RP2040 (Pico, Badger 2040), Raspberry Pi Pico W et nice!nano v2.0 (nRF52840 ; compilée
+avec le cœur Adafruit pour le kit Nordic nRF52840 DK, le `.hex` produit est converti en `.uf2` par le service). Le contrat d'API partagé avec l'app est dans
 [packages/nomad_compile_api](../../packages/nomad_compile_api).
 
 ## Sécurité
@@ -21,7 +22,7 @@ sans raison.
 Prérequis : Docker, le SDK Dart (ou un binaire compilé avec `dart compile exe bin/server.dart`).
 
 ```bash
-# 1. Image de compilation (plusieurs minutes, ~4 Go : les cores ESP32 et RP2040 y sont installés)
+# 1. Image de compilation (plusieurs minutes, ~5 Go : les cores ESP32, RP2040 et nRF52 y sont installés)
 docker build -t nomad-compiler:latest -f docker/Dockerfile docker
 
 # 2. Dossier de travail, lisible par le conteneur
@@ -125,7 +126,7 @@ Pour une protection en plus du jeton, ajoutez une application **Cloudflare Acces
 | `GET /v1/health` | État et cartes prises en charge (sans jeton) |
 | `POST /v1/builds?board=esp32s3[&sketch=nom]` | Corps `application/zip` ; répond `202` avec l'état initial |
 | `GET /v1/builds/{id}` | État (`queued`, `running`, `succeeded`, `failed`, `timedOut`, `cancelled`), journal, diagnostics, artefacts |
-| `GET /v1/builds/{id}/artifacts/{nom}` | Télécharge un binaire (`merged` à écrire à `0x0` pour l'ESP, `uf2` pour le RP2040) |
+| `GET /v1/builds/{id}/artifacts/{nom}` | Télécharge un binaire (`merged` à écrire à `0x0` pour l'ESP, `uf2` pour le RP2040 et la nice!nano) |
 | `DELETE /v1/builds/{id}` | Annule un build en cours, supprime un build terminé |
 
 Le projet doit contenir un croquis `.ino` à la racine. Avec plusieurs `.ino`, `sketch=` indique le principal.

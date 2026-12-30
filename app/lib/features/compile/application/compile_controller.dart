@@ -84,7 +84,7 @@ class CompileState {
 
   /// Le fichier à envoyer au flash : l'image complète (ESP) ou le UF2 (RP2040).
   BuildArtifact? get flashable {
-    final role = board?.family == CompileFamily.rp2040 ? ArtifactRole.uf2 : ArtifactRole.merged;
+    final role = board?.family.usesUf2 == true ? ArtifactRole.uf2 : ArtifactRole.merged;
     for (final a in status?.artifacts ?? const <BuildArtifact>[]) {
       if (a.role == role) return a;
     }
@@ -239,7 +239,7 @@ class CompileController extends Notifier<CompileState> {
         return false;
       }
       final file = (name: artifact.name, bytes: bytes);
-      if (board.family == CompileFamily.rp2040) {
+      if (board.family.usesUf2) {
         ref.read(flashProvider.notifier).useFile(file);
       } else {
         ref.read(espFlashProvider.notifier).useFile(file);

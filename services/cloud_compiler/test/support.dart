@@ -41,6 +41,10 @@ ScriptedRunner succeedingRunner() => ScriptedRunner((request, onOutput, cancel) 
       final name = request.sketchName;
       if (request.board.family == CompileFamily.rp2040) {
         File('${request.outDir.path}/$name.ino.uf2').writeAsBytesSync([1, 2, 3]);
+      } else if (request.board.family == CompileFamily.nrf52) {
+        // Le cœur d'Adafruit ne produit qu'un .hex (et un paquet DFU .zip) : le service en tire le .uf2.
+        File('${request.outDir.path}/$name.ino.hex').writeAsStringSync(':0400000001020304F2\n:00000001FF\n');
+        File('${request.outDir.path}/$name.ino.zip').writeAsBytesSync([8]);
       } else {
         File('${request.outDir.path}/$name.ino.merged.bin').writeAsBytesSync([1, 2, 3, 4]);
         File('${request.outDir.path}/$name.ino.bin').writeAsBytesSync([5, 6]);

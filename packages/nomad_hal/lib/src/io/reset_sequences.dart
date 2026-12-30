@@ -45,8 +45,11 @@ extension BoardResetSequences on SerialConnection {
   /// « 1200 bps touch » (convention Arduino / arduino-pico) : ouvrir à 1200
   /// bauds puis couper DTR fait redémarrer RP2040, SAMD, nRF52… en bootloader
   /// UF2. Ferme la connexion : la carte réapparaît comme un autre périphérique.
-  Future<void> touch1200Baud() async {
-    await setConfig(config.copyWith(baudRate: 1200));
+  Future<void> touch1200Baud() => touchBaud(1200);
+
+  /// Même geste à une autre vitesse, pour les programmes qui guettent une vitesse « magique ».
+  Future<void> touchBaud(int baudRate) async {
+    await setConfig(config.copyWith(baudRate: baudRate));
     await setDtr(false);
     await close();
   }
