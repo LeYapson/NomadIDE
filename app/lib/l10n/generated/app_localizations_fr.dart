@@ -2134,4 +2134,138 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get alAddAndCompile => 'Ajouter et compiler';
+
+  @override
+  String get settingsAgent => 'Agent IA';
+
+  @override
+  String get aiHint =>
+      'Un assistant qui vous aide à écrire, compiler et corriger votre code, avec votre propre compte chez un fournisseur d’IA. Rien n’est envoyé tant que vous ne l’activez pas.';
+
+  @override
+  String get aiEnable => 'Activer l’agent IA';
+
+  @override
+  String get aiEnableHint =>
+      'Les requêtes sont facturées par le fournisseur, sur votre compte.';
+
+  @override
+  String get aiConsentTitle => 'Activer l’agent IA ?';
+
+  @override
+  String aiConsentBody(String host) {
+    return 'Quand vous écrirez à l’agent, NomadIDE enverra à $host vos messages, les extraits de fichiers du projet utiles à la réponse, les erreurs de compilation et, si vous l’autorisez, la sortie du moniteur série. Rien ne part avant votre premier message. Le fournisseur facture les requêtes sur votre compte.';
+  }
+
+  @override
+  String aiConsentLocal(String host) {
+    return 'Le modèle tourne sur cet ordinateur ($host) : vos messages et votre code ne quittent pas votre machine.';
+  }
+
+  @override
+  String get aiConsentConfirm => 'Activer';
+
+  @override
+  String get aiProvider => 'Fournisseur';
+
+  @override
+  String get aiProviderAnthropic => 'Anthropic (Claude)';
+
+  @override
+  String get aiProviderOpenai =>
+      'Compatible OpenAI (OpenAI, Mistral, OpenRouter…)';
+
+  @override
+  String get aiProviderOllama => 'Ollama (modèle local)';
+
+  @override
+  String get aiBaseUrl => 'Adresse de l’API';
+
+  @override
+  String get aiKey => 'Clé d’API';
+
+  @override
+  String get aiKeyShow => 'Afficher la clé';
+
+  @override
+  String get aiKeyHide => 'Masquer la clé';
+
+  @override
+  String get aiKeyStored => 'Clé enregistrée dans le coffre du système.';
+
+  @override
+  String get aiKeyNotStored =>
+      'Le coffre du système a refusé la clé : elle ne vaut que pour cette session.';
+
+  @override
+  String get aiModel => 'Modèle';
+
+  @override
+  String get aiModelHint => 'Testez la clé pour obtenir la liste des modèles.';
+
+  @override
+  String get aiEffort => 'Effort de raisonnement';
+
+  @override
+  String get aiEffortHint =>
+      'Plus d’effort : de meilleures réponses aux problèmes difficiles, mais plus de jetons consommés.';
+
+  @override
+  String get aiEffortLow => 'Faible';
+
+  @override
+  String get aiEffortMedium => 'Moyen';
+
+  @override
+  String get aiEffortHigh => 'Élevé';
+
+  @override
+  String get aiEffortXhigh => 'Très élevé';
+
+  @override
+  String get aiEffortMax => 'Maximal';
+
+  @override
+  String get aiTest => 'Tester la clé';
+
+  @override
+  String get aiTesting => 'Test en cours…';
+
+  @override
+  String aiTestOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modèles disponibles',
+      one: '1 modèle disponible',
+    );
+    return 'Clé acceptée : $_temp0.';
+  }
+
+  @override
+  String get aiErrUnauthorized => 'Clé refusée par le fournisseur.';
+
+  @override
+  String get aiErrNotFound =>
+      'Adresse ou modèle introuvable chez le fournisseur.';
+
+  @override
+  String get aiErrRateLimited =>
+      'Trop de requêtes, ou crédit épuisé chez le fournisseur.';
+
+  @override
+  String get aiErrUnavailable =>
+      'Le fournisseur est surchargé ou indisponible. Réessayez dans un moment.';
+
+  @override
+  String aiErrBadRequest(String message) {
+    return 'Requête refusée par le fournisseur : $message';
+  }
+
+  @override
+  String get aiErrNetwork =>
+      'Fournisseur injoignable. Vérifiez la connexion, ou qu’Ollama est lancé.';
+
+  @override
+  String get aiErrProtocol => 'Réponse inattendue du fournisseur.';
 }

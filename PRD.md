@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Produit** | NomadIDE |
-| **Version du document** | 0.46 — I2 : compilation cloud de la nice!nano validée |
+| **Version du document** | 0.47 — J : points tranchés, J1 (clé et fournisseur) validé |
 | **Date** | 2026-10-01 |
 | **Statut du produit** | Étape 1 terminée (HAL USB/série + moniteur série) ; étape 2 en cours |
 | **Documents liés** | [README.md](README.md) · [ADR 0001 — Flutter](docs/adr/0001-stack-flutter.md) · [Politique de confidentialité](docs/privacy.html) |
@@ -318,13 +318,13 @@ L'auteur a reçu trois nouvelles familles de cartes (2026-12-05), pas encore dé
 
 ### Épopée J — Agent de code IA (clé personnelle)
 
-L'auteur propose d'intégrer à NomadIDE un **agent de code** comparable à celui d'un éditeur de bureau : l'utilisateur branche **sa propre clé d'API**, et l'agent l'aide à écrire, compiler, corriger et tester son programme. Ce qui le distingue d'un agent d'éditeur classique : il dispose des **outils de l'app** (fichiers du projet, compilation, moniteur série, flash), donc il peut boucler jusqu'au matériel. Cette épopée est une **proposition à valider** (2026-12-14), pas une décision : chaque ligne dit ce qu'on sait, ce qu'on ignore et l'essai qui tranchera. Elle ne change pas le périmètre de la v1 (§2).
+L'auteur propose d'intégrer à NomadIDE un **agent de code** comparable à celui d'un éditeur de bureau : l'utilisateur branche **sa propre clé d'API**, et l'agent l'aide à écrire, compiler, corriger et tester son programme. Ce qui le distingue d'un agent d'éditeur classique : il dispose des **outils de l'app** (fichiers du projet, compilation, moniteur série, flash), donc il peut boucler jusqu'au matériel. Proposée le 2026-12-14, **retenue le 2026-12-30** (points tranchés plus bas) et placée **avant la suite de l'extension de cartes** (épopée I) : l'auteur la juge plus importante. Chaque ligne dit ce qu'on sait, ce qu'on ignore et l'essai qui tranchera. Elle ne change pas le périmètre de la v1 (§2).
 
 Deux voies, **couplées** : (1) un **agent intégré**, avec un panneau de conversation dans l'app, qui appelle le fournisseur choisi avec la clé de l'utilisateur ; (2) un **serveur MCP** local qui expose les mêmes outils à un agent que l'utilisateur possède déjà (ordinateur seulement). Les deux passent par **les mêmes outils et les mêmes autorisations** : on les écrit une fois.
 
 | # | User story | Prio | Statut |
 |---|---|---|---|
-| J1 | Je veux saisir ma clé d'API (ou l'adresse d'un modèle local) et l'activer explicitement, avec un avertissement sur ce qui est envoyé. | M | 🔜 |
+| J1 | Je veux saisir ma clé d'API (ou l'adresse d'un modèle local) et l'activer explicitement, avec un avertissement sur ce qui est envoyé. | M | 🧪 validé sur Windows avec Mistral (API compatible OpenAI) : activation après confirmation, clé dans le coffre du système, test de la clé par la liste des modèles |
 | J2 | Je veux discuter avec l'agent dans l'app et lui demander d'expliquer une erreur de compilation, avec le fichier et la carte en contexte. | M | 🔜 |
 | J3 | Je veux que l'agent me propose des modifications de mes fichiers, que je vois sous forme de différences et que j'accepte ou refuse. | M | 🔜 |
 | J4 | Je veux que l'agent compile, lise les erreurs et corrige seul, dans une limite de tours que je règle. | S | 🔜 |
@@ -343,15 +343,17 @@ Deux voies, **couplées** : (1) un **agent intégré**, avec un panneau de conve
 - **Serveur MCP (J7).** *À faire* : exposer les outils ci-dessus en MCP, sur 127.0.0.1, avec un jeton propre à la session, sans écoute sur le réseau. Ordinateur seulement : Android ne permet pas de faire tourner ce service pour un autre programme. *Ignoré* : l'effort pour que les confirmations (J3, J6) restent affichées dans NomadIDE quand l'agent est externe. Piste : toute action d'écriture ou de flash demandée par MCP passe par la même fenêtre de confirmation de l'app.
 - **Mobile.** Le panneau de conversation et la boucle d'agent ne dépendent pas de la plateforme : J1 à J6 sont visés sur téléphone aussi, la compilation passant par le service cloud (D5). *Ignoré* : l'ergonomie des différences à accepter sur un petit écran.
 
-**Points à trancher**
+**Points tranchés** (2026-12-30)
 
-1. *Clé personnelle seulement, ou offre d'IA incluse plus tard (lien avec l'épopée F) ?* Une offre incluse a un coût variable par utilisateur : **hors de cette épopée**.
-2. *Quels fournisseurs en premier ?* Proposition : Anthropic, compatibles OpenAI et modèle local, derrière une même interface.
-3. *Autonomie par défaut.* Proposition : écriture avec différence à accepter à chaque fois, avec option « accepter pour cette session » ; flash toujours confirmé.
-4. *Le serveur MCP (J7) dans la même livraison que l'agent intégré, ou après ?* Proposition : après J1 à J6, car il réutilise leurs outils.
-5. *Place dans la feuille de route* : après l'extension de cartes (épopée I) et sans toucher à la v1 (§2).
+1. *Clé personnelle seulement* : une offre d'IA incluse (coût variable par utilisateur, lien avec l'épopée F) reste **hors de cette épopée**.
+2. *Fournisseurs* : **les trois familles dès la première version**, derrière une même interface : l'API d'Anthropic, les API compatibles OpenAI (OpenAI, Mistral, OpenRouter, LM Studio…) et Ollama. Deux formats d'échange suffisent : Ollama a une API compatible OpenAI.
+3. *Autonomie par défaut* : chaque modification de fichier s'affiche en **différences à accepter**, avec l'option « accepter pour cette session » ; le flash est **toujours** confirmé.
+4. *Serveur MCP (J7)* : **après** l'agent intégré (J1 à J6), dont il réutilise les outils.
+5. *Feuille de route* : l'épopée J passe **avant la suite de l'extension de cartes** (Android pour la nice!nano, Nucleo).
 
-**Critères d'acceptation** (une fois les points tranchés)
+**J1 — réalisation** (2026-12-30) : paquet `nomad_ai` en Dart pur (conversation neutre, client Anthropic en HTTP direct faute de SDK officiel en Dart, client au format OpenAI pour les autres ; réponse en flux et appels d'outils, prêts pour J2 à J6). Section « Agent IA » des réglages : désactivée par défaut ; l'activation affiche ce qui part et vers quel hôte (ou que tout reste sur l'ordinateur avec Ollama) ; une clé par fournisseur, dans le coffre du système (`flutter_secure_storage`), jamais dans `settings.json` ni le diagnostic ; « Tester la clé » interroge la liste des modèles, sans consommer de jetons. Pour Anthropic : modèle `claude-opus-5-5` par défaut, effort réglable (élevé par défaut), repli côté serveur activé pour les modèles qui le prennent en charge (si le modèle refuse une demande, l'API la rejoue sur un autre modèle). *Validé* sur Windows avec Mistral. *Reste* : passer aussi le jeton du service de compilation dans le coffre.
+
+**Critères d'acceptation**
 
 - **J1** — *Étant donné* une installation neuve, *quand* je n'ai rien activé, *alors* aucune requête ne part vers un fournisseur d'IA ; *quand* j'active l'agent, *alors* l'app m'indique ce qui sera envoyé et où, et la clé est enregistrée chiffrée.
 - **J2** — *Étant donné* une compilation en échec, *quand* je demande à l'agent d'expliquer l'erreur, *alors* il répond en tenant compte du fichier, de la ligne et de la carte, et la réponse arrive au fil de l'eau.
@@ -530,7 +532,7 @@ L'utilisateur ouvre l'app, voit un bandeau expliquant que l'USB-série n'est pas
 | **M3d** — Étape 3 | Bibliothèques MicroPython (sans serveur) | H1, H2, H5, H6, H7 | 🧪 H1 et H2 validés sur ESP32 (Android) ; H6 et H7 écrits et testés ; reste H5 (exemples) |
 | **M3b** — Étape 3 | Service de compilation cloud, compte, quotas, abonnement | D5, F1–F4, H3, H4 | 🧪 D5, H3 et H4 validés ; restent F1–F4 (comptes, quotas, abonnement), qui attendent les décisions sur les limites gratuites, les prix et le paiement (licence et offre Fondateur décidées) |
 | **M5** — Après M3d | Extension de cartes : Pico W, nice!nano v2.0 (nRF52840), Nucleo-F401RE | I1–I4 | 🔜 I1 (Pico W) : flash et compilation validés sur une Pico simple, Wi-Fi à valider sur une vraie Pico W ; nice!nano : compilation locale et cloud, flash UF2 sans manipulation validés sur Windows, Android à faire ; Nucleo pas encore déballée |
-| **M6** — Après M5 | Agent de code IA avec clé personnelle : conversation, modifications à valider, compilation, moniteur série, flash confirmé ; serveur MCP | J1–J7 | 🔜 proposition du 2026-12-14, à valider (points à trancher dans l'épopée J) |
+| **M6** — Après M5 | Agent de code IA avec clé personnelle : conversation, modifications à valider, compilation, moniteur série, flash confirmé ; serveur MCP | J1–J7 | 🔜 retenu le 2026-12-30, avant la suite de M5 ; J1 (clé et fournisseur) validé |
 | Post-v1 | Flash STM32 (AN3155) | D3 | 🔜 |
 | **M4** — Étape 4 | CI/CD, signature et distribution (Play Store, MSIX, notarisation macOS), mises à jour | E1, E4, E5 | 🧪 CI (analyse et tests) ; workflow de release desktop ; releases publiées sur GitHub depuis la 0.1.0 pour Windows, Linux et macOS, et pour Android depuis la 0.1.1 (APK signés avec une clé stable, App Bundle pour le Play Store) ; identifiant Android définitif `dev.nomadide.app` (0.4.1) ; **Play Store : fiche prête** (textes FR/EN, icône 512, image de présentation, 6 captures FR et 6 EN dans `docs/`, politique de confidentialité et page d'accueil en ligne, formulaires de la Play Console remplis) ; restent le **test fermé** (12 testeurs pendant 14 jours avant de pouvoir publier), la signature de l'app Windows, la notarisation macOS et le MSIX |
 
@@ -588,3 +590,4 @@ Les dates ne sont pas fixées : les jalons avancent par versions publiées (0.1.
 | 0.44 | 2026-12-15 | I2 (nice!nano v2.0) : flash UF2 depuis l'app validé sur Windows. Le bootloader d'Adafruit a deux modes (UF2 avec disque, DFU série sans disque) ; le touch 1200 bauds donne le second, l'app ne l'utilise donc pas pour un nRF52840 et passe par CircuitPython (`RunMode.UF2`) quand il est sur la carte. Reste : Android (DFU série) et compilation |
 | 0.45 | 2026-12-30 | I2 (nice!nano v2.0) : compilation C++ validée en local sur Windows (cœur Adafruit `adafruit:nrf52`, carte kit Nordic nRF52840 DK) ; le service ajoute un préambule (TinyUSB pour `Serial`, LED sur P0.15, rouge, et retour au bootloader UF2 quand le port est ouvert à 1234 bauds) et convertit le `.hex` en `.uf2`. Flash validé sans relier RST à GND. Restent Android et la mise à jour de l'image du serveur |
 | 0.46 | 2026-12-30 | I2 (nice!nano v2.0) : compilation cloud validée sur la carte réelle (image Docker du serveur reconstruite avec le cœur Adafruit et `adafruit-nrfutil`), flash sans relier RST à GND. Reste Android (DFU série) |
+| 0.47 | 2026-12-30 | Épopée J retenue et placée avant la suite de l'extension de cartes ; points tranchés (clé personnelle seulement, trois familles de fournisseurs dès la première version, différences à accepter et flash toujours confirmé, serveur MCP après l'agent intégré). J1 réalisé et validé sur Windows avec Mistral : paquet `nomad_ai`, section « Agent IA » des réglages, clé dans le coffre du système |

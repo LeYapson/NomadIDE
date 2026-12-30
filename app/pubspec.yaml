@@ -33,6 +33,9 @@ dependencies:
   file_selector: ^1.1.0
   package_info_plus: ^10.2.2
   url_launcher: ^6.3.2
+  flutter_secure_storage: ^11.2.0
+  nomad_ai:
+    path: ../packages/nomad_ai
 
 dev_dependencies:
   flutter_test:

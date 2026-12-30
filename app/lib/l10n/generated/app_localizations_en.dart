@@ -2120,4 +2120,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alAddAndCompile => 'Add and compile';
+
+  @override
+  String get settingsAgent => 'AI agent';
+
+  @override
+  String get aiHint =>
+      'An assistant that helps you write, compile and fix your code, using your own account with an AI provider. Nothing is sent until you turn it on.';
+
+  @override
+  String get aiEnable => 'Turn on the AI agent';
+
+  @override
+  String get aiEnableHint =>
+      'Requests are billed by the provider, on your account.';
+
+  @override
+  String get aiConsentTitle => 'Turn on the AI agent?';
+
+  @override
+  String aiConsentBody(String host) {
+    return 'When you write to the agent, NomadIDE will send $host your messages, the parts of your project files needed for the answer, compile errors and, if you allow it, the serial monitor output. Nothing is sent before your first message. The provider bills requests to your account.';
+  }
+
+  @override
+  String aiConsentLocal(String host) {
+    return 'The model runs on this computer ($host): your messages and code stay on your machine.';
+  }
+
+  @override
+  String get aiConsentConfirm => 'Turn on';
+
+  @override
+  String get aiProvider => 'Provider';
+
+  @override
+  String get aiProviderAnthropic => 'Anthropic (Claude)';
+
+  @override
+  String get aiProviderOpenai =>
+      'OpenAI-compatible (OpenAI, Mistral, OpenRouter…)';
+
+  @override
+  String get aiProviderOllama => 'Ollama (local model)';
+
+  @override
+  String get aiBaseUrl => 'API address';
+
+  @override
+  String get aiKey => 'API key';
+
+  @override
+  String get aiKeyShow => 'Show key';
+
+  @override
+  String get aiKeyHide => 'Hide key';
+
+  @override
+  String get aiKeyStored => 'Key saved in the system vault.';
+
+  @override
+  String get aiKeyNotStored =>
+      'The system vault refused the key: it only lasts for this session.';
+
+  @override
+  String get aiModel => 'Model';
+
+  @override
+  String get aiModelHint => 'Test the key to get the list of models.';
+
+  @override
+  String get aiEffort => 'Reasoning effort';
+
+  @override
+  String get aiEffortHint =>
+      'More effort: better answers on hard problems, but more tokens used.';
+
+  @override
+  String get aiEffortLow => 'Low';
+
+  @override
+  String get aiEffortMedium => 'Medium';
+
+  @override
+  String get aiEffortHigh => 'High';
+
+  @override
+  String get aiEffortXhigh => 'Very high';
+
+  @override
+  String get aiEffortMax => 'Maximum';
+
+  @override
+  String get aiTest => 'Test the key';
+
+  @override
+  String get aiTesting => 'Testing…';
+
+  @override
+  String aiTestOk(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models available',
+      one: '1 model available',
+    );
+    return 'Key accepted: $_temp0.';
+  }
+
+  @override
+  String get aiErrUnauthorized => 'The provider refused the key.';
+
+  @override
+  String get aiErrNotFound => 'Address or model not found at the provider.';
+
+  @override
+  String get aiErrRateLimited =>
+      'Too many requests, or no credit left at the provider.';
+
+  @override
+  String get aiErrUnavailable =>
+      'The provider is overloaded or unavailable. Try again in a moment.';
+
+  @override
+  String aiErrBadRequest(String message) {
+    return 'The provider refused the request: $message';
+  }
+
+  @override
+  String get aiErrNetwork =>
+      'Can’t reach the provider. Check the connection, or that Ollama is running.';
+
+  @override
+  String get aiErrProtocol => 'Unexpected answer from the provider.';
 }

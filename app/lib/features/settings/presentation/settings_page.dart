@@ -12,6 +12,7 @@ import '../../../l10n/error_messages.dart';
 import '../../../l10n/l10n.dart';
 import '../../../ui/ui.dart';
 import '../../flash/application/flash_controller.dart' show flashSizeLabel;
+import '../../agent/presentation/agent_settings_section.dart';
 import '../../onboarding/tour.dart';
 import '../../serial_monitor/application/serial_monitor_state.dart' show LineEnding;
 import '../../compile/application/compile_controller.dart' show compileApiProvider;
@@ -160,6 +161,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             SectionHeader(l10n.settingsCompile),
             const _CompileSettings(),
             if (localCompileAvailable) const _LocalToolchainTile(),
+
+            SectionHeader(l10n.settingsAgent),
+            const AgentSettingsSection(),
 
             SectionHeader(l10n.settingsHelp),
             ListTile(
