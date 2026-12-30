@@ -192,6 +192,7 @@ void main() {
       expect(http.last!.headers['authorization'], 'Bearer k');
       final sent = http.sentJson;
       expect((sent['messages'] as List).first, {'role': 'system', 'content': 'Tu aides.'});
+      expect(sent.containsKey('max_tokens'), isFalse, reason: 'la limite varie selon le modèle : trop haute, la requête serait refusée');
       expect(((sent['tools'] as List).single as Map)['function'], containsPair('name', 'write_file'));
     });
 
@@ -243,6 +244,45 @@ void main() {
         throwsA(isA<AiException>()
             .having((e) => e.kind, 'kind', AiErrorKind.badRequest)
             .having((e) => e.message, 'message', 'Invalid model: foo')),
+      );
+    });
+
+    test('texte en blocs typés (modèles Mistral qui raisonnent) : seul le texte est gardé', () async {
+      final http = FakeHttp([
+        'data: ${jsonEncode({'choices': [{'index': 0, 'delta': {'content': [{'type': 'thinking', 'thinking': [{'type': 'text', 'text': 'hmm'}]}]}}]})}\n\n',
+        'data: ${jsonEncode({'choices': [{'index': 0, 'delta': {'content': [{'type': 'text', 'text': 'Bonjour'}]}, 'finish_reason': 'stop'}], 'usage': {'prompt_tokens': 5.0, 'completion_tokens': 2}})}\n\n',
+        'data: [DONE]\n\n',
+      ].join());
+      final events = await AiClient(mistral, httpClient: http).stream(system: '', messages: [AiMessage.user('x')]).toList();
+      expect(events.whereType<AiTextDelta>().map((e) => e.text).join(), 'Bonjour');
+      expect((events.last as AiTurnDone).usage.inputTokens, 5);
+    });
+
+    test('erreur au milieu du flux (format Mistral) : exception avec le message', () {
+      final http = FakeHttp('data: ${jsonEncode({'object': 'error', 'message': 'Service tier capacity exceeded'})}\n\n');
+      expect(
+        AiClient(mistral, httpClient: http).stream(system: '', messages: [AiMessage.user('x')]).toList(),
+        throwsA(isA<AiException>().having((e) => e.message, 'message', 'Service tier capacity exceeded')),
+      );
+    });
+
+    test('événement illisible : l\'erreur montre ce qui a été reçu', () {
+      final http = FakeHttp('data: {pas du json\n\n');
+      expect(
+        AiClient(mistral, httpClient: http).stream(system: '', messages: [AiMessage.user('x')]).toList(),
+        throwsA(isA<AiException>()
+            .having((e) => e.kind, 'kind', AiErrorKind.protocol)
+            .having((e) => e.message, 'message', contains('{pas du json'))),
+      );
+    });
+
+    test('modèle réservé à un abonnement (402, Mistral) : erreur « facturation » avec le message', () {
+      final http = FakeHttp('{"detail":"You need a subscription to access this API."}', status: 402);
+      expect(
+        AiClient(mistral, httpClient: http).stream(system: '', messages: [AiMessage.user('x')]).toList(),
+        throwsA(isA<AiException>()
+            .having((e) => e.kind, 'kind', AiErrorKind.billing)
+            .having((e) => e.message, 'message', 'You need a subscription to access this API.')),
       );
     });
 

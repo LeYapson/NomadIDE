@@ -11,10 +11,11 @@ String aiErrorMessage(AppLocalizations l10n, AiException e) => switch (e.kind) {
       AiErrorKind.unauthorized => l10n.aiErrUnauthorized,
       AiErrorKind.notFound => l10n.aiErrNotFound,
       AiErrorKind.rateLimited => l10n.aiErrRateLimited,
+      AiErrorKind.billing => l10n.aiErrBilling(e.message),
       AiErrorKind.unavailable => l10n.aiErrUnavailable,
       AiErrorKind.badRequest => l10n.aiErrBadRequest(e.message),
       AiErrorKind.network => l10n.aiErrNetwork,
-      AiErrorKind.protocol => l10n.aiErrProtocol,
+      AiErrorKind.protocol => l10n.aiErrProtocol(e.message),
     };
 
 String aiProviderLabel(AppLocalizations l10n, AiProviderKind kind) => switch (kind) {

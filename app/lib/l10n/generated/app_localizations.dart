@@ -3711,6 +3711,12 @@ abstract class AppLocalizations {
   /// **'Trop de requêtes, ou crédit épuisé chez le fournisseur.'**
   String get aiErrRateLimited;
 
+  /// No description provided for @aiErrBilling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte n’a pas accès à ce modèle (abonnement ou crédit requis chez le fournisseur). Choisissez un autre modèle dans les réglages. Détail : {message}'**
+  String aiErrBilling(String message);
+
   /// No description provided for @aiErrUnavailable.
   ///
   /// In fr, this message translates to:
@@ -3732,8 +3738,164 @@ abstract class AppLocalizations {
   /// No description provided for @aiErrProtocol.
   ///
   /// In fr, this message translates to:
-  /// **'Réponse inattendue du fournisseur.'**
-  String get aiErrProtocol;
+  /// **'Réponse inattendue du fournisseur : {detail}'**
+  String aiErrProtocol(String detail);
+
+  /// No description provided for @agentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agent IA'**
+  String get agentTitle;
+
+  /// No description provided for @agentClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer l’agent'**
+  String get agentClose;
+
+  /// No description provided for @agentNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle conversation'**
+  String get agentNew;
+
+  /// No description provided for @agentInputHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posez une question sur votre code…'**
+  String get agentInputHint;
+
+  /// No description provided for @agentSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get agentSend;
+
+  /// No description provided for @agentStop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter la réponse'**
+  String get agentStop;
+
+  /// No description provided for @agentEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Posez une question sur le fichier ouvert, une erreur de compilation ou votre montage. L’agent reçoit le fichier ouvert, la carte du projet et les erreurs de la dernière compilation.'**
+  String get agentEmpty;
+
+  /// No description provided for @agentSuggestExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explique ce code'**
+  String get agentSuggestExplain;
+
+  /// No description provided for @agentSuggestFix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi ça ne compile pas ?'**
+  String get agentSuggestFix;
+
+  /// No description provided for @agentExplainErrorPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Explique l’erreur de compilation et comment la corriger.'**
+  String get agentExplainErrorPrompt;
+
+  /// No description provided for @agentWithContext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre le fichier, la carte et les erreurs'**
+  String get agentWithContext;
+
+  /// No description provided for @agentAttached.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joint : {summary}'**
+  String agentAttached(String summary);
+
+  /// No description provided for @agentErrorCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 erreur} other{{count} erreurs}}'**
+  String agentErrorCount(int count);
+
+  /// No description provided for @agentDisabledTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’agent IA n’est pas activé'**
+  String get agentDisabledTitle;
+
+  /// No description provided for @agentDisabledBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez-le dans les réglages et choisissez votre fournisseur. Votre clé reste sur cet appareil.'**
+  String get agentDisabledBody;
+
+  /// No description provided for @agentNotReadyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’agent IA n’est pas prêt'**
+  String get agentNotReadyTitle;
+
+  /// No description provided for @agentNotReadyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renseignez la clé et le modèle dans les réglages.'**
+  String get agentNotReadyBody;
+
+  /// No description provided for @agentOpenSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les réglages'**
+  String get agentOpenSettings;
+
+  /// No description provided for @agentThinking.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’agent réfléchit…'**
+  String get agentThinking;
+
+  /// No description provided for @agentStopped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse interrompue.'**
+  String get agentStopped;
+
+  /// No description provided for @agentRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fournisseur a refusé de répondre à cette demande.'**
+  String get agentRefused;
+
+  /// No description provided for @agentTruncated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse coupée : elle dépassait la longueur maximale.'**
+  String get agentTruncated;
+
+  /// No description provided for @agentTokens.
+  ///
+  /// In fr, this message translates to:
+  /// **'{input} jetons envoyés · {output} reçus'**
+  String agentTokens(int input, int output);
+
+  /// No description provided for @agentCopy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copier'**
+  String get agentCopy;
+
+  /// No description provided for @agentCopied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Copié.'**
+  String get agentCopied;
+
+  /// No description provided for @ccAskAgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expliquer avec l’agent'**
+  String get ccAskAgent;
 }
 
 class _AppLocalizationsDelegate

@@ -2239,6 +2239,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many requests, or no credit left at the provider.';
 
   @override
+  String aiErrBilling(String message) {
+    return 'Your account can’t use this model (the provider requires a subscription or credit). Choose another model in the settings. Details: $message';
+  }
+
+  @override
   String get aiErrUnavailable =>
       'The provider is overloaded or unavailable. Try again in a moment.';
 
@@ -2252,5 +2257,102 @@ class AppLocalizationsEn extends AppLocalizations {
       'Can’t reach the provider. Check the connection, or that Ollama is running.';
 
   @override
-  String get aiErrProtocol => 'Unexpected answer from the provider.';
+  String aiErrProtocol(String detail) {
+    return 'Unexpected answer from the provider: $detail';
+  }
+
+  @override
+  String get agentTitle => 'AI agent';
+
+  @override
+  String get agentClose => 'Close the agent';
+
+  @override
+  String get agentNew => 'New conversation';
+
+  @override
+  String get agentInputHint => 'Ask about your code…';
+
+  @override
+  String get agentSend => 'Send';
+
+  @override
+  String get agentStop => 'Stop the answer';
+
+  @override
+  String get agentEmpty =>
+      'Ask about the open file, a compile error or your wiring. The agent gets the open file, the project\'s board and the errors of the last compilation.';
+
+  @override
+  String get agentSuggestExplain => 'Explain this code';
+
+  @override
+  String get agentSuggestFix => 'Why doesn’t it compile?';
+
+  @override
+  String get agentExplainErrorPrompt =>
+      'Explain the compile error and how to fix it.';
+
+  @override
+  String get agentWithContext => 'Attach the file, board and errors';
+
+  @override
+  String agentAttached(String summary) {
+    return 'Attached: $summary';
+  }
+
+  @override
+  String agentErrorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errors',
+      one: '1 error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agentDisabledTitle => 'The AI agent is off';
+
+  @override
+  String get agentDisabledBody =>
+      'Turn it on in the settings and choose your provider. Your key stays on this device.';
+
+  @override
+  String get agentNotReadyTitle => 'The AI agent isn’t ready';
+
+  @override
+  String get agentNotReadyBody =>
+      'Enter the key and the model in the settings.';
+
+  @override
+  String get agentOpenSettings => 'Open settings';
+
+  @override
+  String get agentThinking => 'The agent is thinking…';
+
+  @override
+  String get agentStopped => 'Answer stopped.';
+
+  @override
+  String get agentRefused => 'The provider declined to answer this request.';
+
+  @override
+  String get agentTruncated =>
+      'Answer cut off: it was longer than the maximum length.';
+
+  @override
+  String agentTokens(int input, int output) {
+    return '$input tokens sent · $output received';
+  }
+
+  @override
+  String get agentCopy => 'Copy';
+
+  @override
+  String get agentCopied => 'Copied.';
+
+  @override
+  String get ccAskAgent => 'Explain with the agent';
 }

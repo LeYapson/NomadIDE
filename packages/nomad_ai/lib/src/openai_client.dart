@@ -32,7 +32,8 @@ class OpenAiClient extends HttpAiClient {
       {
         'model': config.model,
         'stream': true,
-        'max_tokens': maxTokens,
+        // Pas de `max_tokens` : sa limite varie d'un modèle à l'autre (et certains exigent un autre nom de
+        // paramètre) ; une valeur trop haute ferait refuser la requête. Chaque fournisseur applique la sienne.
         'messages': [
           if (system.isNotEmpty) {'role': 'system', 'content': system},
           for (final m in messages) ..._messages(m),
@@ -99,22 +100,21 @@ class OpenAiClient extends HttpAiClient {
       try {
         json = jsonDecode(sse.data);
       } on FormatException {
-        throw const AiException(AiErrorKind.protocol, 'événement illisible');
+        throw AiException(AiErrorKind.protocol, 'événement illisible : ${_excerpt(sse.data)}');
       }
-      if (json is! Map<String, Object?>) continue;
-      if (json['error'] != null) throw AiException.fromResponse(500, sse.data);
-      model ??= json['model'] as String?;
+      if (json is! Map) continue;
+      // Erreur au milieu du flux : `{"error": {...}}` (OpenAI) ou `{"object": "error", "message": ...}` (Mistral).
+      if (json['error'] != null || json['object'] == 'error') throw AiException.fromResponse(500, sse.data);
+      if (json['model'] is String) model ??= json['model'] as String;
       final u = json['usage'];
-      if (u is Map) {
-        usage = AiUsage(inputTokens: u['prompt_tokens'] as int? ?? 0, outputTokens: u['completion_tokens'] as int? ?? 0);
-      }
+      if (u is Map) usage = AiUsage(inputTokens: _int(u['prompt_tokens']), outputTokens: _int(u['completion_tokens']));
       final choices = json['choices'];
       if (choices is! List || choices.isEmpty || choices.first is! Map) continue;
       final choice = choices.first as Map;
       final delta = choice['delta'];
       if (delta is Map) {
-        final content = delta['content'];
-        if (content is String && content.isNotEmpty) {
+        final content = _text(delta['content']);
+        if (content.isNotEmpty) {
           text.write(content);
           yield AiTextDelta(content);
         }
@@ -122,7 +122,7 @@ class OpenAiClient extends HttpAiClient {
         if (toolCalls is List) {
           for (final (position, call) in toolCalls.indexed) {
             if (call is! Map) continue;
-            final index = call['index'] as int? ?? position;
+            final index = call['index'] is int ? call['index'] as int : position;
             final isNew = !calls.containsKey(index);
             final builder = calls.putIfAbsent(index, _CallBuilder.new);
             builder.apply(call);
@@ -156,6 +156,23 @@ class OpenAiClient extends HttpAiClient {
     );
   }
 }
+
+/// Le texte d'un morceau de réponse : une chaîne, ou (Mistral, modèles qui raisonnent) une liste de blocs typés
+/// dont on ne garde que le texte (`{"type": "text", "text": "..."}`) ; le raisonnement n'est pas affiché.
+String _text(Object? content) {
+  if (content is String) return content;
+  if (content is List) {
+    return [
+      for (final part in content)
+        if (part is Map && part['type'] == 'text' && part['text'] is String) part['text'] as String,
+    ].join();
+  }
+  return '';
+}
+
+int _int(Object? value) => value is num ? value.toInt() : 0;
+
+String _excerpt(String data) => data.length > 200 ? '${data.substring(0, 200)}…' : data;
 
 class _CallBuilder {
   String id = '';

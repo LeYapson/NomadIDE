@@ -10,6 +10,9 @@ enum AiErrorKind {
   /// Trop de requêtes, ou crédit épuisé (429).
   rateLimited,
 
+  /// Le compte n'a pas accès à ce modèle ou à cette API : abonnement ou crédit requis (402).
+  billing,
+
   /// Fournisseur surchargé ou en panne (5xx, 529).
   unavailable,
 
@@ -36,6 +39,7 @@ class AiException implements Exception {
   factory AiException.fromResponse(int status, String body) {
     final kind = switch (status) {
       401 || 403 => AiErrorKind.unauthorized,
+      402 => AiErrorKind.billing,
       404 => AiErrorKind.notFound,
       429 => AiErrorKind.rateLimited,
       400 || 413 || 422 => AiErrorKind.badRequest,

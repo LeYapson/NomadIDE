@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nomad_compile_api/nomad_compile_api.dart' show CompileBoard;
 import 'package:nomad_editor/nomad_editor.dart';
 
+import '../../agent/presentation/agent_panel.dart';
 import '../../../app/dialogs.dart';
 import '../../../app/providers.dart';
 import '../../../app/settings.dart';
@@ -225,6 +226,8 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     final controller = ref.read(editorProvider.notifier);
     final document = editor.active;
     final wide = MediaQuery.sizeOf(context).width >= _wideBreakpoint;
+    // L'agent à côté de l'éditeur, quand la place le permet ; sinon il s'ouvre en plein écran.
+    final agentOpen = ref.watch(agentPanelOpenProvider) && MediaQuery.sizeOf(context).width >= agentSidePanelBreakpoint;
     // Un projet avec un croquis .ino à sa racine se compile dans le cloud.
     final projects = ref.watch(projectsProvider);
     final canCompile = projects.current != null &&
@@ -366,6 +369,13 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                     ),
                 ],
                 IconButton(
+                  tooltip: context.l10n.agentTitle,
+                  isSelected: agentOpen,
+                  onPressed: () => agentOpen ? ref.read(agentPanelOpenProvider.notifier).set(false) : openAgent(context, ref),
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  selectedIcon: const Icon(Icons.auto_awesome),
+                ),
+                IconButton(
                   tooltip: _showOutput ? context.l10n.edHideOutput : context.l10n.edShowOutput,
                   onPressed: () => setState(() => _showOutput = !_showOutput),
                   icon: Icon(_showOutput ? Icons.terminal : Icons.terminal_outlined),
@@ -388,6 +398,13 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                   const SizedBox(width: 280, child: ProjectsPanel()),
                   const VerticalDivider(width: 1),
                   Expanded(child: body),
+                  if (agentOpen) ...[
+                    const VerticalDivider(width: 1),
+                    SizedBox(
+                      width: 400,
+                      child: SafeArea(child: AgentPanel(onClose: () => ref.read(agentPanelOpenProvider.notifier).set(false))),
+                    ),
+                  ],
                 ],
               )
             : body,
