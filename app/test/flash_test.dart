@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nomad_compile_api/nomad_compile_api.dart' show nrf52Uf2TouchBaud;
 import 'package:nomad_hal/nomad_hal.dart';
 import 'package:nomad_mcu/app/providers.dart';
 import 'package:nomad_mcu/features/flash/application/flash_controller.dart';
@@ -184,11 +185,11 @@ void main() {
     expect(transport.opened, isEmpty);
   });
 
-  test('nice!nano sous CircuitPython : pas de touch 1200 bauds, la carte est passée en UF2 par le REPL', () async {
+  test('nice!nano avec un programme compilé par NomadIDE : touch à la vitesse convenue, pas à 1200 bauds', () async {
     nextPick = (name: 'blink.uf2', bytes: _uf2(family: 0xADA52840));
     await controller().pickFile();
-    // Le disque n'apparaît qu'une fois la commande envoyée et le port fermé.
-    unawaited(Future<void>.delayed(const Duration(milliseconds: 1200), () async {
+    unawaited(Future<void>.delayed(const Duration(milliseconds: 150), () async {
+      expect(transport.opened.single.isOpen, isFalse);
       await File('${pico.path}/INFO_UF2.TXT')
           .writeAsString('UF2 Bootloader 0.6.0\r\nModel: nice!nano\r\nBoard-ID: nRF52840-nicenano\r\n');
       await bootloaderReboots(_uf2().length);
@@ -196,8 +197,25 @@ void main() {
 
     await controller().flash();
 
-    expect(transport.opened, hasLength(1));
-    expect(transport.opened.single.config.baudRate, isNot(1200));
+    expect(transport.opened.single.config.baudRate, nrf52Uf2TouchBaud);
+    expect(state().phase, FlashPhase.done);
+  });
+
+  test('nice!nano sous CircuitPython : le touch ne donne rien, la carte est passée en UF2 par le REPL', () async {
+    nextPick = (name: 'blink.uf2', bytes: _uf2(family: 0xADA52840));
+    await controller().pickFile();
+    // Le disque n'apparaît qu'une fois la commande envoyée et le port fermé.
+    unawaited(Future<void>.delayed(const Duration(milliseconds: 1500), () async {
+      await File('${pico.path}/INFO_UF2.TXT')
+          .writeAsString('UF2 Bootloader 0.6.0\r\nModel: nice!nano\r\nBoard-ID: nRF52840-nicenano\r\n');
+      await bootloaderReboots(_uf2().length);
+    }));
+
+    await controller().flash();
+
+    expect(transport.opened, hasLength(2));
+    expect(transport.opened.first.config.baudRate, nrf52Uf2TouchBaud);
+    expect(transport.opened.last.config.baudRate, isNot(anyOf(1200, nrf52Uf2TouchBaud)));
     expect(state().phase, FlashPhase.done);
   });
 

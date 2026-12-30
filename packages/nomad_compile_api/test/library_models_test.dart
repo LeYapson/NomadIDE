@@ -72,6 +72,7 @@ void main() {
     expect(CompileBoard.esp32s3.architecture, 'esp32');
     expect(CompileBoard.rp2040.architecture, 'rp2040');
     expect(CompileBoard.picow.architecture, 'rp2040');
+    expect(CompileBoard.nicenano.architecture, 'nrf52');
   });
 
   test("les exemples d'une bibliothèque font l'aller-retour en JSON, le nom est le dernier élément du chemin", () {

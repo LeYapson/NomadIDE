@@ -2,6 +2,7 @@ library;
 
 export 'src/app.dart';
 export 'src/artifacts.dart';
+export 'src/board_support.dart';
 export 'src/config.dart';
 export 'src/job_manager.dart';
 export 'src/libraries/arduino_version.dart';

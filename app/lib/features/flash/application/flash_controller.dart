@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nomad_compile_api/nomad_compile_api.dart' show nrf52Uf2TouchBaud;
 import 'package:nomad_hal/nomad_hal.dart';
 import 'package:nomad_protocols/nomad_protocols.dart';
 
@@ -254,11 +255,22 @@ class FlashController extends Notifier<FlashState> {
         }
         if (file.family == Uf2Family.nrf52840) {
           // nRF52840 (nice!nano) : pas de touch 1200 bauds, qui met le bootloader d'Adafruit en mode DFU
-          // série, sans disque. CircuitPython sait redémarrer dans le mode UF2 (avec disque) : on le lui demande.
-          await _uf2FromCircuitPython(device);
+          // série, sans disque. 1. Les programmes compilés par NomadIDE redémarrent en mode UF2 (avec disque)
+          // quand on ouvre leur port à une vitesse convenue ; 2. CircuitPython sait le faire sur demande.
+          try {
+            await _touch(device, baudRate: nrf52Uf2TouchBaud);
+          } catch (_) {
+            // la carte redémarre pendant le geste, ou le port est refusé : l'attente du disque tranchera
+          }
           if (!ref.mounted) return;
           state = state.copyWith(phase: FlashPhase.waitingDrive);
-          drive = await _flasher.waitForDrive(timeout: timeouts.drive, where: (d) => d.accepts(file.family));
+          drive = await _flasher.waitForDrive(timeout: timeouts.touch, where: (d) => d.accepts(file.family));
+          if (!ref.mounted) return;
+          if (drive == null) {
+            await _uf2FromCircuitPython(device);
+            if (!ref.mounted) return;
+            drive = await _flasher.waitForDrive(timeout: timeouts.drive, where: (d) => d.accepts(file.family));
+          }
           if (!ref.mounted) return;
           if (drive == null) {
             _fail(l10n.flashNoDrive);
@@ -424,10 +436,11 @@ class FlashController extends Notifier<FlashState> {
     }
   }
 
-  /// Passe la carte en BOOTSEL : ouverture à 1200 bauds puis fermeture (convention Arduino / SDK Pico).
-  Future<void> _touch(SerialDeviceInfo device) async {
+  /// Passe la carte en bootloader : ouverture à [baudRate] puis fermeture (1200 bauds : convention Arduino /
+  /// SDK Pico).
+  Future<void> _touch(SerialDeviceInfo device, {int baudRate = 1200}) async {
     final connection = await _transport.open(device);
-    await connection.touch1200Baud();
+    await connection.touchBaud(baudRate);
   }
 
   /// Ctrl-C deux fois, puis la commande, saisie comme dans le REPL.

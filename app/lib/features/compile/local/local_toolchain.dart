@@ -14,13 +14,14 @@ const String arduinoCliVersion = '1.5.1';
 const List<String> boardManagerUrls = [
   'https://espressif.github.io/arduino-esp32/package_esp32_index.json',
   'https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json',
+  'https://adafruit.github.io/arduino-board-index/package_adafruit_index.json',
 ];
 
 /// Cœurs installés pour les cartes de la v1 (voir `CompileBoard`).
-const List<String> toolchainCores = ['esp32:esp32', 'rp2040:rp2040'];
+const List<String> toolchainCores = ['esp32:esp32', 'rp2040:rp2040', 'adafruit:nrf52'];
 
 /// Ordre de grandeur de ce qui est téléchargé, annoncé avant l'installation.
-const int toolchainApproxDownloadMb = 1100;
+const int toolchainApproxDownloadMb = 1400;
 
 enum ToolchainStep { downloadCli, updateIndex, installCore, done }
 

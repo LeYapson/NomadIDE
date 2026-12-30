@@ -79,9 +79,11 @@ void main() {
   group('cœurs', () {
     test('un cœur est installé quand il a une version sur le disque', () {
       final toolchain = LocalToolchain(root, os: 'windows', arch: 'x64');
-      expect(toolchain.missingCores, ['esp32:esp32', 'rp2040:rp2040']);
+      expect(toolchain.missingCores, ['esp32:esp32', 'rp2040:rp2040', 'adafruit:nrf52']);
       Directory(p.join(toolchain.packagesDir.path, 'esp32', 'hardware', 'esp32', '3.3.12')).createSync(recursive: true);
       expect(toolchain.coreInstalled('esp32:esp32'), isTrue);
+      expect(toolchain.missingCores, ['rp2040:rp2040', 'adafruit:nrf52']);
+      Directory(p.join(toolchain.packagesDir.path, 'adafruit', 'hardware', 'nrf52', '1.7.0')).createSync(recursive: true);
       expect(toolchain.missingCores, ['rp2040:rp2040']);
       expect(toolchain.ready, isFalse);
     });

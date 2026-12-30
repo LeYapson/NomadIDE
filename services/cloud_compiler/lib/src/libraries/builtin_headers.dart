@@ -43,6 +43,7 @@ class BuiltinCatalog {
       final family = switch (match.group(1)) {
         'esp32' => CompileFamily.esp,
         'rp2040' => CompileFamily.rp2040,
+        'adafruit' => CompileFamily.nrf52,
         _ => null,
       };
       if (family == null) continue;
