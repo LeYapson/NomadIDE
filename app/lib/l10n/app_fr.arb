@@ -2005,5 +2005,70 @@
       }
     }
   },
-  "alAddAndCompile": "Ajouter et compiler"
+  "alAddAndCompile": "Ajouter et compiler",
+  "settingsAgent": "Agent IA",
+  "aiHint": "Un assistant qui vous aide à écrire, compiler et corriger votre code, avec votre propre compte chez un fournisseur d’IA. Rien n’est envoyé tant que vous ne l’activez pas.",
+  "aiEnable": "Activer l’agent IA",
+  "aiEnableHint": "Les requêtes sont facturées par le fournisseur, sur votre compte.",
+  "aiConsentTitle": "Activer l’agent IA ?",
+  "aiConsentBody": "Quand vous écrirez à l’agent, NomadIDE enverra à {host} vos messages, les extraits de fichiers du projet utiles à la réponse, les erreurs de compilation et, si vous l’autorisez, la sortie du moniteur série. Rien ne part avant votre premier message. Le fournisseur facture les requêtes sur votre compte.",
+  "@aiConsentBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "aiConsentLocal": "Le modèle tourne sur cet ordinateur ({host}) : vos messages et votre code ne quittent pas votre machine.",
+  "@aiConsentLocal": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "aiConsentConfirm": "Activer",
+  "aiProvider": "Fournisseur",
+  "aiProviderAnthropic": "Anthropic (Claude)",
+  "aiProviderOpenai": "Compatible OpenAI (OpenAI, Mistral, OpenRouter…)",
+  "aiProviderOllama": "Ollama (modèle local)",
+  "aiBaseUrl": "Adresse de l’API",
+  "aiKey": "Clé d’API",
+  "aiKeyShow": "Afficher la clé",
+  "aiKeyHide": "Masquer la clé",
+  "aiKeyStored": "Clé enregistrée dans le coffre du système.",
+  "aiKeyNotStored": "Le coffre du système a refusé la clé : elle ne vaut que pour cette session.",
+  "aiModel": "Modèle",
+  "aiModelHint": "Testez la clé pour obtenir la liste des modèles.",
+  "aiEffort": "Effort de raisonnement",
+  "aiEffortHint": "Plus d’effort : de meilleures réponses aux problèmes difficiles, mais plus de jetons consommés.",
+  "aiEffortLow": "Faible",
+  "aiEffortMedium": "Moyen",
+  "aiEffortHigh": "Élevé",
+  "aiEffortXhigh": "Très élevé",
+  "aiEffortMax": "Maximal",
+  "aiTest": "Tester la clé",
+  "aiTesting": "Test en cours…",
+  "aiTestOk": "Clé acceptée : {count, plural, =1{1 modèle disponible} other{{count} modèles disponibles}}.",
+  "@aiTestOk": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiErrUnauthorized": "Clé refusée par le fournisseur.",
+  "aiErrNotFound": "Adresse ou modèle introuvable chez le fournisseur.",
+  "aiErrRateLimited": "Trop de requêtes, ou crédit épuisé chez le fournisseur.",
+  "aiErrUnavailable": "Le fournisseur est surchargé ou indisponible. Réessayez dans un moment.",
+  "aiErrBadRequest": "Requête refusée par le fournisseur : {message}",
+  "@aiErrBadRequest": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "aiErrNetwork": "Fournisseur injoignable. Vérifiez la connexion, ou qu’Ollama est lancé.",
+  "aiErrProtocol": "Réponse inattendue du fournisseur."
 }

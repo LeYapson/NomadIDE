@@ -3512,6 +3512,228 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ajouter et compiler'**
   String get alAddAndCompile;
+
+  /// No description provided for @settingsAgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Agent IA'**
+  String get settingsAgent;
+
+  /// No description provided for @aiHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un assistant qui vous aide à écrire, compiler et corriger votre code, avec votre propre compte chez un fournisseur d’IA. Rien n’est envoyé tant que vous ne l’activez pas.'**
+  String get aiHint;
+
+  /// No description provided for @aiEnable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer l’agent IA'**
+  String get aiEnable;
+
+  /// No description provided for @aiEnableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les requêtes sont facturées par le fournisseur, sur votre compte.'**
+  String get aiEnableHint;
+
+  /// No description provided for @aiConsentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer l’agent IA ?'**
+  String get aiConsentTitle;
+
+  /// No description provided for @aiConsentBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand vous écrirez à l’agent, NomadIDE enverra à {host} vos messages, les extraits de fichiers du projet utiles à la réponse, les erreurs de compilation et, si vous l’autorisez, la sortie du moniteur série. Rien ne part avant votre premier message. Le fournisseur facture les requêtes sur votre compte.'**
+  String aiConsentBody(String host);
+
+  /// No description provided for @aiConsentLocal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le modèle tourne sur cet ordinateur ({host}) : vos messages et votre code ne quittent pas votre machine.'**
+  String aiConsentLocal(String host);
+
+  /// No description provided for @aiConsentConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get aiConsentConfirm;
+
+  /// No description provided for @aiProvider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur'**
+  String get aiProvider;
+
+  /// No description provided for @aiProviderAnthropic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Anthropic (Claude)'**
+  String get aiProviderAnthropic;
+
+  /// No description provided for @aiProviderOpenai.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compatible OpenAI (OpenAI, Mistral, OpenRouter…)'**
+  String get aiProviderOpenai;
+
+  /// No description provided for @aiProviderOllama.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ollama (modèle local)'**
+  String get aiProviderOllama;
+
+  /// No description provided for @aiBaseUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de l’API'**
+  String get aiBaseUrl;
+
+  /// No description provided for @aiKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé d’API'**
+  String get aiKey;
+
+  /// No description provided for @aiKeyShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher la clé'**
+  String get aiKeyShow;
+
+  /// No description provided for @aiKeyHide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer la clé'**
+  String get aiKeyHide;
+
+  /// No description provided for @aiKeyStored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé enregistrée dans le coffre du système.'**
+  String get aiKeyStored;
+
+  /// No description provided for @aiKeyNotStored.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le coffre du système a refusé la clé : elle ne vaut que pour cette session.'**
+  String get aiKeyNotStored;
+
+  /// No description provided for @aiModel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modèle'**
+  String get aiModel;
+
+  /// No description provided for @aiModelHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Testez la clé pour obtenir la liste des modèles.'**
+  String get aiModelHint;
+
+  /// No description provided for @aiEffort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effort de raisonnement'**
+  String get aiEffort;
+
+  /// No description provided for @aiEffortHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d’effort : de meilleures réponses aux problèmes difficiles, mais plus de jetons consommés.'**
+  String get aiEffortHint;
+
+  /// No description provided for @aiEffortLow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faible'**
+  String get aiEffortLow;
+
+  /// No description provided for @aiEffortMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen'**
+  String get aiEffortMedium;
+
+  /// No description provided for @aiEffortHigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élevé'**
+  String get aiEffortHigh;
+
+  /// No description provided for @aiEffortXhigh.
+  ///
+  /// In fr, this message translates to:
+  /// **'Très élevé'**
+  String get aiEffortXhigh;
+
+  /// No description provided for @aiEffortMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maximal'**
+  String get aiEffortMax;
+
+  /// No description provided for @aiTest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tester la clé'**
+  String get aiTest;
+
+  /// No description provided for @aiTesting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Test en cours…'**
+  String get aiTesting;
+
+  /// No description provided for @aiTestOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé acceptée : {count, plural, =1{1 modèle disponible} other{{count} modèles disponibles}}.'**
+  String aiTestOk(int count);
+
+  /// No description provided for @aiErrUnauthorized.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé refusée par le fournisseur.'**
+  String get aiErrUnauthorized;
+
+  /// No description provided for @aiErrNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse ou modèle introuvable chez le fournisseur.'**
+  String get aiErrNotFound;
+
+  /// No description provided for @aiErrRateLimited.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de requêtes, ou crédit épuisé chez le fournisseur.'**
+  String get aiErrRateLimited;
+
+  /// No description provided for @aiErrUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fournisseur est surchargé ou indisponible. Réessayez dans un moment.'**
+  String get aiErrUnavailable;
+
+  /// No description provided for @aiErrBadRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Requête refusée par le fournisseur : {message}'**
+  String aiErrBadRequest(String message);
+
+  /// No description provided for @aiErrNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur injoignable. Vérifiez la connexion, ou qu’Ollama est lancé.'**
+  String get aiErrNetwork;
+
+  /// No description provided for @aiErrProtocol.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponse inattendue du fournisseur.'**
+  String get aiErrProtocol;
 }
 
 class _AppLocalizationsDelegate

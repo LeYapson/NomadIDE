@@ -12,4 +12,5 @@ workspace:
   - packages/nomad_protocols
   - packages/nomad_editor
   - packages/nomad_compile_api
+  - packages/nomad_ai
   - services/cloud_compiler
