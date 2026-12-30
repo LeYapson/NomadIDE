@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Produit** | NomadIDE |
-| **Version du document** | 0.47 — J : points tranchés, J1 (clé et fournisseur) validé |
+| **Version du document** | 0.48 — J2 : conversation avec l'agent validée |
 | **Date** | 2026-10-01 |
 | **Statut du produit** | Étape 1 terminée (HAL USB/série + moniteur série) ; étape 2 en cours |
 | **Documents liés** | [README.md](README.md) · [ADR 0001 — Flutter](docs/adr/0001-stack-flutter.md) · [Politique de confidentialité](docs/privacy.html) |
@@ -325,7 +325,7 @@ Deux voies, **couplées** : (1) un **agent intégré**, avec un panneau de conve
 | # | User story | Prio | Statut |
 |---|---|---|---|
 | J1 | Je veux saisir ma clé d'API (ou l'adresse d'un modèle local) et l'activer explicitement, avec un avertissement sur ce qui est envoyé. | M | 🧪 validé sur Windows avec Mistral (API compatible OpenAI) : activation après confirmation, clé dans le coffre du système, test de la clé par la liste des modèles |
-| J2 | Je veux discuter avec l'agent dans l'app et lui demander d'expliquer une erreur de compilation, avec le fichier et la carte en contexte. | M | 🔜 |
+| J2 | Je veux discuter avec l'agent dans l'app et lui demander d'expliquer une erreur de compilation, avec le fichier et la carte en contexte. | M | 🧪 validé sur Windows avec Anthropic : panneau de l'éditeur, réponse au fil de l'eau, « Expliquer avec l'agent » depuis les erreurs de compilation, arrêt et suite de conversation |
 | J3 | Je veux que l'agent me propose des modifications de mes fichiers, que je vois sous forme de différences et que j'accepte ou refuse. | M | 🔜 |
 | J4 | Je veux que l'agent compile, lise les erreurs et corrige seul, dans une limite de tours que je règle. | S | 🔜 |
 | J5 | Je veux que l'agent lise la sortie du moniteur série pour vérifier que le programme fait ce qui était demandé. | S | 🔜 |
@@ -352,6 +352,8 @@ Deux voies, **couplées** : (1) un **agent intégré**, avec un panneau de conve
 5. *Feuille de route* : l'épopée J passe **avant la suite de l'extension de cartes** (Android pour la nice!nano, Nucleo).
 
 **J1 — réalisation** (2026-12-30) : paquet `nomad_ai` en Dart pur (conversation neutre, client Anthropic en HTTP direct faute de SDK officiel en Dart, client au format OpenAI pour les autres ; réponse en flux et appels d'outils, prêts pour J2 à J6). Section « Agent IA » des réglages : désactivée par défaut ; l'activation affiche ce qui part et vers quel hôte (ou que tout reste sur l'ordinateur avec Ollama) ; une clé par fournisseur, dans le coffre du système (`flutter_secure_storage`), jamais dans `settings.json` ni le diagnostic ; « Tester la clé » interroge la liste des modèles, sans consommer de jetons. Pour Anthropic : modèle `claude-opus-5-5` par défaut, effort réglable (élevé par défaut), repli côté serveur activé pour les modèles qui le prennent en charge (si le modèle refuse une demande, l'API la rejoue sur un autre modèle). *Validé* sur Windows avec Mistral. *Reste* : passer aussi le jeton du service de compilation dans le coffre.
+
+**J2 — réalisation** (2026-12-30) : bouton « Agent IA » dans la barre de l'éditeur ; panneau à droite de l'éditeur sur grand écran, page plein écran sinon. Chaque message part avec un **contexte** recalculé au moment de l'envoi (désactivable) : projet, carte de compilation (avec ce que l'app ajoute au croquis, ex. TinyUSB et la LED P0.15 de la nice!nano), fichier ouvert aux lignes numérotées (tronqué au-delà de 60 000 caractères), erreurs de la dernière compilation ; l'instruction système reste fixe (mise en cache possible chez le fournisseur) et l'historique n'est jamais réécrit, seulement complété. Réponse au fil de l'eau, blocs de code copiables, arrêt (le texte reçu reste dans la conversation), nouvelle conversation, jetons consommés affichés ; une question restée sans réponse (erreur) sort de l'historique. Bouton « Expliquer avec l'agent » sous les erreurs de compilation. *Constat* avec Mistral : certains modèles (`mistral-code-latest`) exigent un abonnement à part (HTTP 402), désormais expliqué comme tel ; le format compatible OpenAI de Mistral envoie parfois le texte en blocs typés, désormais lu. *Pas encore* : modifier les fichiers (J3), compiler (J4), lire le moniteur (J5), flasher (J6).
 
 **Critères d'acceptation**
 
@@ -532,7 +534,7 @@ L'utilisateur ouvre l'app, voit un bandeau expliquant que l'USB-série n'est pas
 | **M3d** — Étape 3 | Bibliothèques MicroPython (sans serveur) | H1, H2, H5, H6, H7 | 🧪 H1 et H2 validés sur ESP32 (Android) ; H6 et H7 écrits et testés ; reste H5 (exemples) |
 | **M3b** — Étape 3 | Service de compilation cloud, compte, quotas, abonnement | D5, F1–F4, H3, H4 | 🧪 D5, H3 et H4 validés ; restent F1–F4 (comptes, quotas, abonnement), qui attendent les décisions sur les limites gratuites, les prix et le paiement (licence et offre Fondateur décidées) |
 | **M5** — Après M3d | Extension de cartes : Pico W, nice!nano v2.0 (nRF52840), Nucleo-F401RE | I1–I4 | 🔜 I1 (Pico W) : flash et compilation validés sur une Pico simple, Wi-Fi à valider sur une vraie Pico W ; nice!nano : compilation locale et cloud, flash UF2 sans manipulation validés sur Windows, Android à faire ; Nucleo pas encore déballée |
-| **M6** — Après M5 | Agent de code IA avec clé personnelle : conversation, modifications à valider, compilation, moniteur série, flash confirmé ; serveur MCP | J1–J7 | 🔜 retenu le 2026-12-30, avant la suite de M5 ; J1 (clé et fournisseur) validé |
+| **M6** — Après M5 | Agent de code IA avec clé personnelle : conversation, modifications à valider, compilation, moniteur série, flash confirmé ; serveur MCP | J1–J7 | 🔜 retenu le 2026-12-30, avant la suite de M5 ; J1 (clé et fournisseur) et J2 (conversation) validés |
 | Post-v1 | Flash STM32 (AN3155) | D3 | 🔜 |
 | **M4** — Étape 4 | CI/CD, signature et distribution (Play Store, MSIX, notarisation macOS), mises à jour | E1, E4, E5 | 🧪 CI (analyse et tests) ; workflow de release desktop ; releases publiées sur GitHub depuis la 0.1.0 pour Windows, Linux et macOS, et pour Android depuis la 0.1.1 (APK signés avec une clé stable, App Bundle pour le Play Store) ; identifiant Android définitif `dev.nomadide.app` (0.4.1) ; **Play Store : fiche prête** (textes FR/EN, icône 512, image de présentation, 6 captures FR et 6 EN dans `docs/`, politique de confidentialité et page d'accueil en ligne, formulaires de la Play Console remplis) ; restent le **test fermé** (12 testeurs pendant 14 jours avant de pouvoir publier), la signature de l'app Windows, la notarisation macOS et le MSIX |
 
@@ -591,3 +593,4 @@ Les dates ne sont pas fixées : les jalons avancent par versions publiées (0.1.
 | 0.45 | 2026-12-30 | I2 (nice!nano v2.0) : compilation C++ validée en local sur Windows (cœur Adafruit `adafruit:nrf52`, carte kit Nordic nRF52840 DK) ; le service ajoute un préambule (TinyUSB pour `Serial`, LED sur P0.15, rouge, et retour au bootloader UF2 quand le port est ouvert à 1234 bauds) et convertit le `.hex` en `.uf2`. Flash validé sans relier RST à GND. Restent Android et la mise à jour de l'image du serveur |
 | 0.46 | 2026-12-30 | I2 (nice!nano v2.0) : compilation cloud validée sur la carte réelle (image Docker du serveur reconstruite avec le cœur Adafruit et `adafruit-nrfutil`), flash sans relier RST à GND. Reste Android (DFU série) |
 | 0.47 | 2026-12-30 | Épopée J retenue et placée avant la suite de l'extension de cartes ; points tranchés (clé personnelle seulement, trois familles de fournisseurs dès la première version, différences à accepter et flash toujours confirmé, serveur MCP après l'agent intégré). J1 réalisé et validé sur Windows avec Mistral : paquet `nomad_ai`, section « Agent IA » des réglages, clé dans le coffre du système |
+| 0.48 | 2026-12-30 | J2 réalisé et validé sur Windows avec Anthropic : panneau de conversation dans l'éditeur, contexte (projet, carte, fichier numéroté, erreurs de compilation) joint à chaque message, « Expliquer avec l'agent » depuis les erreurs de compilation. Constats Mistral : modèle réservé à un abonnement (402) et texte en blocs typés, gérés |

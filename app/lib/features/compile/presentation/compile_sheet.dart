@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nomad_compile_api/nomad_compile_api.dart';
 
+import '../../agent/presentation/agent_panel.dart';
 import '../../../app/providers.dart';
 import '../../../app/settings.dart';
 import '../../../l10n/l10n.dart';
@@ -400,6 +401,24 @@ class _Result extends ConsumerWidget {
     }
 
     final diagnostics = [...state.errors, ...state.warnings];
+    if (state.errors.isNotEmpty) {
+      // J2 : l'agent reçoit le fichier, la carte et ces erreurs avec la question.
+      children.add(Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            onPressed: () {
+              final prompt = l10n.agentExplainErrorPrompt;
+              Navigator.pop(context);
+              openAgent(context, ref, prompt: prompt);
+            },
+            icon: const Icon(Icons.auto_awesome_outlined),
+            label: Text(l10n.ccAskAgent),
+          ),
+        ),
+      ));
+    }
     if (diagnostics.isNotEmpty) {
       children
         ..add(const SizedBox(height: 8))

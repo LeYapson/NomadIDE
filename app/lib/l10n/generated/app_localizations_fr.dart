@@ -2254,6 +2254,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de requêtes, ou crédit épuisé chez le fournisseur.';
 
   @override
+  String aiErrBilling(String message) {
+    return 'Votre compte n’a pas accès à ce modèle (abonnement ou crédit requis chez le fournisseur). Choisissez un autre modèle dans les réglages. Détail : $message';
+  }
+
+  @override
   String get aiErrUnavailable =>
       'Le fournisseur est surchargé ou indisponible. Réessayez dans un moment.';
 
@@ -2267,5 +2272,103 @@ class AppLocalizationsFr extends AppLocalizations {
       'Fournisseur injoignable. Vérifiez la connexion, ou qu’Ollama est lancé.';
 
   @override
-  String get aiErrProtocol => 'Réponse inattendue du fournisseur.';
+  String aiErrProtocol(String detail) {
+    return 'Réponse inattendue du fournisseur : $detail';
+  }
+
+  @override
+  String get agentTitle => 'Agent IA';
+
+  @override
+  String get agentClose => 'Fermer l’agent';
+
+  @override
+  String get agentNew => 'Nouvelle conversation';
+
+  @override
+  String get agentInputHint => 'Posez une question sur votre code…';
+
+  @override
+  String get agentSend => 'Envoyer';
+
+  @override
+  String get agentStop => 'Arrêter la réponse';
+
+  @override
+  String get agentEmpty =>
+      'Posez une question sur le fichier ouvert, une erreur de compilation ou votre montage. L’agent reçoit le fichier ouvert, la carte du projet et les erreurs de la dernière compilation.';
+
+  @override
+  String get agentSuggestExplain => 'Explique ce code';
+
+  @override
+  String get agentSuggestFix => 'Pourquoi ça ne compile pas ?';
+
+  @override
+  String get agentExplainErrorPrompt =>
+      'Explique l’erreur de compilation et comment la corriger.';
+
+  @override
+  String get agentWithContext => 'Joindre le fichier, la carte et les erreurs';
+
+  @override
+  String agentAttached(String summary) {
+    return 'Joint : $summary';
+  }
+
+  @override
+  String agentErrorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count erreurs',
+      one: '1 erreur',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agentDisabledTitle => 'L’agent IA n’est pas activé';
+
+  @override
+  String get agentDisabledBody =>
+      'Activez-le dans les réglages et choisissez votre fournisseur. Votre clé reste sur cet appareil.';
+
+  @override
+  String get agentNotReadyTitle => 'L’agent IA n’est pas prêt';
+
+  @override
+  String get agentNotReadyBody =>
+      'Renseignez la clé et le modèle dans les réglages.';
+
+  @override
+  String get agentOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get agentThinking => 'L’agent réfléchit…';
+
+  @override
+  String get agentStopped => 'Réponse interrompue.';
+
+  @override
+  String get agentRefused =>
+      'Le fournisseur a refusé de répondre à cette demande.';
+
+  @override
+  String get agentTruncated =>
+      'Réponse coupée : elle dépassait la longueur maximale.';
+
+  @override
+  String agentTokens(int input, int output) {
+    return '$input jetons envoyés · $output reçus';
+  }
+
+  @override
+  String get agentCopy => 'Copier';
+
+  @override
+  String get agentCopied => 'Copié.';
+
+  @override
+  String get ccAskAgent => 'Expliquer avec l’agent';
 }

@@ -2060,6 +2060,14 @@
   "aiErrUnauthorized": "Clé refusée par le fournisseur.",
   "aiErrNotFound": "Adresse ou modèle introuvable chez le fournisseur.",
   "aiErrRateLimited": "Trop de requêtes, ou crédit épuisé chez le fournisseur.",
+  "aiErrBilling": "Votre compte n’a pas accès à ce modèle (abonnement ou crédit requis chez le fournisseur). Choisissez un autre modèle dans les réglages. Détail : {message}",
+  "@aiErrBilling": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "aiErrUnavailable": "Le fournisseur est surchargé ou indisponible. Réessayez dans un moment.",
   "aiErrBadRequest": "Requête refusée par le fournisseur : {message}",
   "@aiErrBadRequest": {
@@ -2070,5 +2078,62 @@
     }
   },
   "aiErrNetwork": "Fournisseur injoignable. Vérifiez la connexion, ou qu’Ollama est lancé.",
-  "aiErrProtocol": "Réponse inattendue du fournisseur."
+  "aiErrProtocol": "Réponse inattendue du fournisseur : {detail}",
+  "@aiErrProtocol": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "agentTitle": "Agent IA",
+  "agentClose": "Fermer l’agent",
+  "agentNew": "Nouvelle conversation",
+  "agentInputHint": "Posez une question sur votre code…",
+  "agentSend": "Envoyer",
+  "agentStop": "Arrêter la réponse",
+  "agentEmpty": "Posez une question sur le fichier ouvert, une erreur de compilation ou votre montage. L’agent reçoit le fichier ouvert, la carte du projet et les erreurs de la dernière compilation.",
+  "agentSuggestExplain": "Explique ce code",
+  "agentSuggestFix": "Pourquoi ça ne compile pas ?",
+  "agentExplainErrorPrompt": "Explique l’erreur de compilation et comment la corriger.",
+  "agentWithContext": "Joindre le fichier, la carte et les erreurs",
+  "agentAttached": "Joint : {summary}",
+  "@agentAttached": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "agentErrorCount": "{count, plural, =1{1 erreur} other{{count} erreurs}}",
+  "@agentErrorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentDisabledTitle": "L’agent IA n’est pas activé",
+  "agentDisabledBody": "Activez-le dans les réglages et choisissez votre fournisseur. Votre clé reste sur cet appareil.",
+  "agentNotReadyTitle": "L’agent IA n’est pas prêt",
+  "agentNotReadyBody": "Renseignez la clé et le modèle dans les réglages.",
+  "agentOpenSettings": "Ouvrir les réglages",
+  "agentThinking": "L’agent réfléchit…",
+  "agentStopped": "Réponse interrompue.",
+  "agentRefused": "Le fournisseur a refusé de répondre à cette demande.",
+  "agentTruncated": "Réponse coupée : elle dépassait la longueur maximale.",
+  "agentTokens": "{input} jetons envoyés · {output} reçus",
+  "@agentTokens": {
+    "placeholders": {
+      "input": {
+        "type": "int"
+      },
+      "output": {
+        "type": "int"
+      }
+    }
+  },
+  "agentCopy": "Copier",
+  "agentCopied": "Copié.",
+  "ccAskAgent": "Expliquer avec l’agent"
 }
